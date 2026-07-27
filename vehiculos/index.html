@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transparencia Vehicular · Tu Gobierno en Números</title>
+    <title>Placa Transparente · Cumplimiento Vehicular</title>
     <!-- Fuentes y estilos base -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <!-- Librerías para exportar -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Tesseract.js para OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <style>
         /* ============================================================
-           DESIGN TOKENS (heredados)
+           DESIGN TOKENS (heredados y ampliados)
         ============================================================ */
         :root {
             --navy:       #05111F;
@@ -43,6 +47,7 @@
             --danger:     #EF4444;
             --warning:    #F59E0B;
             --success:    #22C55E;
+            --transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         /* ============================================================
@@ -64,7 +69,7 @@
         .container { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
 
         /* ============================================================
-           HEADER / NAV
+           HEADER / NAV (sin cambios)
         ============================================================ */
         .site-header {
             position: sticky; top: 0; z-index: 200;
@@ -175,718 +180,911 @@
         }
 
         /* ============================================================
-           HERO (con KPIs, sin búsqueda)
+           HERO DE BÚSQUEDA (con etiqueta de ejemplos)
         ============================================================ */
-        .hero {
+        .search-hero {
             position: relative;
             background: var(--navy);
             overflow: hidden;
-            padding: 4rem 0 3rem;
+            padding: 4.5rem 0 4rem;
             text-align: center;
         }
-        .hero-bg {
+        .search-hero-bg {
             position: absolute; inset: 0; z-index: 0;
             background-image: url('https://i.postimg.cc/HnJRMrDG/vehiculos-Oficiales.png');
             background-size: cover; background-position: center;
-            filter: grayscale(30%) brightness(0.35) saturate(0.6);
+            filter: grayscale(30%) brightness(0.30) saturate(0.5);
         }
-        .hero::before {
+        .search-hero::before {
             content: '';
             position: absolute; inset: 0; z-index: 1;
             background:
-                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(43,130,201,0.45), transparent),
-                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(0,194,224,0.18), transparent),
-                linear-gradient(180deg, rgba(5,17,31,0.55) 0%, rgba(5,17,31,0.82) 100%);
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(43,130,201,0.40), transparent),
+                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(0,194,224,0.15), transparent),
+                linear-gradient(180deg, rgba(5,17,31,0.60) 0%, rgba(5,17,31,0.85) 100%);
         }
-        .hero::after {
+        .search-hero::after {
             content: '';
             position: absolute; inset: 0; z-index: 1;
             background-image:
-                linear-gradient(rgba(0,194,224,0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,194,224,0.04) 1px, transparent 1px);
+                linear-gradient(rgba(0,194,224,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,194,224,0.03) 1px, transparent 1px);
             background-size: 48px 48px;
             pointer-events: none;
         }
-        .hero-inner { position: relative; z-index: 2; }
+        .search-hero-inner {
+            position: relative; z-index: 2;
+            max-width: 820px; margin: 0 auto;
+        }
 
-        .hero-eyebrow {
+        .search-hero .badge {
             display: inline-flex; align-items: center; gap: 8px;
             padding: 6px 18px; border-radius: 50px;
             border: 1px solid rgba(0,194,224,0.35);
             background: rgba(0,194,224,0.08);
             font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
-            text-transform: uppercase;
+            text-transform: uppercase; color: var(--cyan);
             margin-bottom: 1.6rem;
         }
-        .hero-eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); animation: blink 1.8s infinite; }
+        .search-hero .badge span {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--cyan);
+            animation: blink 1.8s infinite;
+        }
         @keyframes blink { 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
 
-        .hero h1 {
+        .search-hero h1 {
             font-family: var(--font-head);
-            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
             font-weight: 800;
             line-height: 1.1;
             color: #FFFFFF;
             letter-spacing: -0.03em;
             margin-bottom: 0.5rem;
         }
-        .hero h1 em {
+        .search-hero h1 em {
             font-style: normal;
             background: linear-gradient(90deg, var(--cyan), var(--blue-bright));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        .hero-sub {
-            max-width: 600px; margin: 0 auto 2rem;
-            font-size: 1rem; color: rgba(255,255,255,0.65); line-height: 1.7;
+        .search-hero .sub {
+            max-width: 560px; margin: 0 auto 2rem;
+            font-size: 1.05rem; color: rgba(255,255,255,0.65);
+            line-height: 1.7;
         }
 
-        /* Ribbon de estadísticas (dentro del hero) */
-        .stats-ribbon {
-            background: rgba(5,17,31,0.6);
-            backdrop-filter: blur(4px);
-            border-radius: var(--radius-xl);
-            padding: 0.5rem;
-            border: 1px solid rgba(0,194,224,0.10);
-            max-width: 760px;
+        .search-box-main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 60px;
+            padding: 6px;
+            border: 1px solid rgba(255,255,255,0.10);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            max-width: 720px;
             margin: 0 auto;
         }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
-            gap: 1px;
-            background: rgba(0,194,224,0.05);
-            border-radius: var(--radius-xl);
-            overflow: hidden;
-        }
-        .stat-cell {
-            background: rgba(5,17,31,0.4);
-            padding: 1rem 0.5rem;
-            text-align: center;
-        }
-        .stat-icon { font-size: 1.3rem; color: var(--cyan); margin-bottom: 0.4rem; }
-        .stat-num { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: #fff; line-height: 1; }
-        .stat-lbl { font-size: 0.7rem; font-weight: 500; color: var(--text-light); margin-top: 0.2rem; letter-spacing: 0.03em; text-transform: uppercase; }
-
-        /* ============================================================
-           SECCIÓN INFORMATIVA (con ampliación de imagen)
-        ============================================================ */
-        .about-platform {
-            padding: 4rem 0;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-        }
-        .about-platform .about-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
-            align-items: center;
-        }
-        .about-platform .about-text .tag {
-            display: inline-flex; align-items: center; gap: 8px;
-            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-            text-transform: uppercase; color: var(--cyan);
-            margin-bottom: 0.75rem;
-        }
-        .about-platform .about-text .tag::before {
-            content:''; width:24px; height:2px; background: var(--cyan); border-radius:2px;
-        }
-        .about-platform .about-text h2 {
-            font-family: var(--font-head);
-            font-size: clamp(1.8rem, 3vw, 2.6rem);
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            line-height: 1.15;
-            margin-bottom: 1.2rem;
-        }
-        .about-platform .about-text h2 em {
-            font-style: normal;
-            background: linear-gradient(90deg, var(--cyan), var(--blue-bright));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .about-platform .about-text p {
-            font-size: 1rem;
-            color: var(--text-muted);
-            line-height: 1.8;
-            margin-bottom: 1.5rem;
-        }
-        .about-platform .about-features {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .about-platform .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            padding: 0.8rem 1.2rem;
-            box-shadow: var(--shadow-sm);
-            transition: 0.25s;
-        }
-        .about-platform .feature-item:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-            border-color: rgba(43,130,201,0.2);
-        }
-        .about-platform .feature-item i {
-            font-size: 1.4rem;
-            color: var(--cyan);
-            width: 32px;
-            text-align: center;
-        }
-        .about-platform .feature-item span {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: var(--text-main);
-        }
-
-        /* Contenedor con zoom */
-        .image-zoom-container {
-            position: relative;
-            overflow: hidden;
-            border-radius: var(--radius-xl);
-            cursor: pointer;
-            box-shadow: var(--shadow-md);
-            transition: box-shadow 0.4s ease;
-            background: var(--surface-card);
-        }
-        .image-zoom-container:hover {
-            box-shadow: var(--shadow-lg);
-        }
-        .image-zoom-container img {
-            display: block;
-            width: 100%;
-            height: auto;
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
-            will-change: transform;
-        }
-        .image-zoom-container:hover img {
-            transform: scale(1.08);
-            filter: brightness(0.9);
-        }
-        .image-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(5, 17, 31, 0.5);
-            backdrop-filter: blur(2px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.4s ease, transform 0.4s ease;
-            transform: scale(0.9);
-            border-radius: var(--radius-xl);
+        .search-box-main input {
+            flex: 1;
+            min-width: 180px;
+            background: transparent;
+            border: none;
+            padding: 0.9rem 1.6rem;
             color: #fff;
-            pointer-events: none;
-        }
-        .image-zoom-container:hover .image-overlay {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-        }
-        /* Para dispositivos táctiles: al tocar se muestra el overlay */
-        .image-zoom-container.touched .image-overlay {
-            opacity: 1;
-            transform: scale(1);
-            pointer-events: auto;
-        }
-        .image-overlay i {
-            font-size: 2.8rem;
-            color: var(--cyan);
-            margin-bottom: 0.5rem;
-            text-shadow: 0 2px 12px rgba(0,0,0,0.3);
-            animation: pulse-icon 2s infinite ease-in-out;
-        }
-        .image-overlay span {
-            font-family: var(--font-head);
-            font-size: 0.9rem;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            background: rgba(0,194,224,0.2);
-            padding: 0.3rem 1.2rem;
-            border-radius: 50px;
-            border: 1px solid rgba(0,194,224,0.3);
-            backdrop-filter: blur(4px);
-        }
-        @keyframes pulse-icon {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.12); }
-        }
-
-        /* Modal de imagen */
-        .image-modal {
-            display: none;
-            position: fixed;
-            z-index: 2000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(5, 17, 31, 0.92);
-            backdrop-filter: blur(12px) saturate(1.4);
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-            animation: modalFadeIn 0.35s ease;
-        }
-        .image-modal.active {
-            display: flex;
-        }
-        @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .image-modal-close {
-            position: absolute;
-            top: 1.5rem;
-            right: 2rem;
-            color: rgba(255,255,255,0.8);
-            font-size: 3rem;
-            font-weight: 300;
-            cursor: pointer;
-            transition: 0.3s;
-            z-index: 10;
-            line-height: 1;
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-        }
-        .image-modal-close:hover {
-            color: #fff;
-            background: rgba(239,68,68,0.5);
-            transform: rotate(90deg);
-        }
-        .image-modal-content {
-            max-width: 90%;
-            max-height: 85vh;
-            border-radius: var(--radius-xl);
-            box-shadow: 0 32px 80px rgba(0,0,0,0.6);
-            border: 1px solid rgba(255,255,255,0.1);
-            animation: imageZoomIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            object-fit: contain;
-        }
-        @keyframes imageZoomIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* ============================================================
-           SECCIÓN DE BÚSQUEDA (estilo unificado)
-        ============================================================ */
-        .search-section {
-            padding: 3rem 0 1.5rem;
-            background: var(--surface);
-        }
-        .search-box {
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-2xl);
-            padding: 2rem 2.5rem;
-            box-shadow: var(--shadow-sm);
-        }
-        .filter-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 1.5rem;
-            align-items: end;
-        }
-        .filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-        .filter-label {
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: var(--blue);
-        }
-        .filter-group select,
-        .filter-group input {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1.5px solid var(--border);
-            border-radius: 50px;
+            font-size: 1.05rem;
             font-family: var(--font-body);
-            font-size: 0.88rem;
-            color: var(--text-main);
-            background: var(--surface);
-            transition: border-color 0.2s, box-shadow 0.2s;
-            appearance: none;
-        }
-        .filter-group select:focus,
-        .filter-group input:focus {
             outline: none;
-            border-color: var(--blue-bright);
-            box-shadow: 0 0 0 3px rgba(43,130,201,0.12);
         }
-        .filter-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 1rem;
-            margin-top: 1.5rem;
-            flex-wrap: wrap;
+        .search-box-main input::placeholder {
+            color: rgba(255,255,255,0.35);
         }
-        .btn-primary {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: var(--cyan); color: var(--navy);
-            font-family: var(--font-head); font-weight: 700; font-size: 0.9rem;
-            padding: 0.85rem 2rem; border-radius: 50px;
-            border: none; transition: all 0.25s;
-            box-shadow: 0 0 24px rgba(0,194,224,0.25);
+        .search-box-main .btn-primary {
+            padding: 0.85rem 2.2rem;
+            border-radius: 60px;
+            flex-shrink: 0;
+            font-size: 1rem;
+            background: var(--cyan);
+            color: var(--navy);
+            font-family: var(--font-head);
+            font-weight: 700;
+            border: none;
+            transition: all 0.25s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
-        .btn-primary:hover {
+        .search-box-main .btn-primary:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 40px rgba(0,194,224,0.4);
             background: #00ddf7;
         }
-        .btn-secondary {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: var(--navy); color: #fff;
-            font-family: var(--font-head); font-weight: 600; font-size: 0.85rem;
-            padding: 0.75rem 1.8rem; border-radius: 50px;
-            border: none; transition: 0.2s;
+        .search-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-right: 4px;
         }
-        .btn-secondary:hover {
-            background: var(--navy-light);
-            transform: translateY(-2px);
-        }
-
-        /* Toggle de vista */
-        .view-toggle {
+        .btn-icon {
             display: inline-flex;
-            gap: 0.4rem;
-            background: var(--surface);
-            padding: 0.3rem;
-            border-radius: 50px;
-            border: 1px solid var(--border);
-        }
-        .view-toggle button {
-            background: none; border: none;
-            padding: 0.4rem 1rem;
-            border-radius: 50px;
-            font-family: var(--font-head);
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            transition: all 0.2s;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.7);
+            font-size: 1.1rem;
             cursor: pointer;
-            display: flex; align-items: center; gap: 6px;
+            transition: 0.25s;
         }
-        .view-toggle button.active {
-            background: #fff;
+        .btn-icon:hover {
+            background: var(--cyan);
             color: var(--navy);
-            box-shadow: var(--shadow-sm);
-        }
-        .view-toggle button:hover:not(.active) { color: var(--blue-bright); }
-
-        /* ============================================================
-           RESULTADOS (tarjetas + paginación)
-        ============================================================ */
-        .results-section {
-            padding: 1.5rem 0 3rem;
-        }
-        .dir-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1rem;
-        }
-        .dir-grid.list-view {
-            grid-template-columns: 1fr;
-        }
-        .dir-grid.list-view .dir-card {
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: stretch;
-            padding: 0;
-            min-height: auto;
-        }
-        .dir-grid.list-view .dir-card .card-strip {
-            flex: 0 0 220px;
-            min-height: 100%;
-            border-radius: var(--radius-xl) 0 0 var(--radius-xl);
-            padding: 1.2rem;
-        }
-        .dir-grid.list-view .dir-card .card-body {
-            flex: 1;
-            padding: 1.2rem 1.5rem;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem 1rem;
-            align-content: center;
-        }
-        .dir-grid.list-view .dir-card .card-footer {
-            flex: 0 0 100%;
-            padding: 0.8rem 1.5rem;
-            border-top: 1px solid var(--border);
-        }
-        .dir-grid.list-view .dir-card .card-actions {
-            flex-direction: row;
-            margin-top: 0.5rem;
-            grid-column: 1 / -1;
-        }
-        @media (max-width: 680px) {
-            .dir-grid.list-view .dir-card { flex-direction: column; }
-            .dir-grid.list-view .dir-card .card-strip { flex: unset; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
-            .dir-grid.list-view .dir-card .card-body { grid-template-columns: 1fr; }
+            border-color: var(--cyan);
+            transform: scale(1.05);
         }
 
-        .dir-card {
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            transition: all 0.3s;
-            display: flex;
-            flex-direction: column;
+        .sample-plates-wrapper {
+            margin-top: 1.2rem;
         }
-        .dir-card:hover {
-            transform: translateY(-6px);
-            box-shadow: var(--shadow-lg);
-            border-color: rgba(43,130,201,0.2);
-        }
-        .card-strip {
-            background: linear-gradient(135deg, var(--navy), var(--navy-light));
-            padding: 1.2rem 1.4rem;
-            position: relative;
-            overflow: hidden;
-            min-height: 90px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            flex-shrink: 0;
-        }
-        .card-strip::after {
-            content:''; position:absolute; top:-30px; right:-30px;
-            width:110px; height:110px; border-radius:50%;
-            background: rgba(0,194,224,0.12);
-            pointer-events: none;
-        }
-        .card-siglas {
-            font-family: var(--font-head);
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
+        .sample-plates-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            color: var(--cyan);
-            background: rgba(0,194,224,0.15);
-            border: 1px solid rgba(0,194,224,0.2);
-            padding: 2px 12px;
-            border-radius: 50px;
-            display: inline-block;
-            width: fit-content;
-            margin-bottom: 0.5rem;
-            position: relative;
-            z-index: 1;
-        }
-        .card-name {
-            font-family: var(--font-head);
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #fff;
-            line-height: 1.3;
-            position: relative;
-            z-index: 1;
             margin-bottom: 0.4rem;
         }
-        .card-name .institucion {
-            display: block;
+        .sample-plates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .sample-plate {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.6);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
             font-size: 0.8rem;
             font-weight: 500;
-            opacity: 0.85;
-            margin-top: 0.2rem;
+            font-family: var(--font-body);
+            transition: 0.2s;
+            cursor: pointer;
         }
-        .card-meta {
+        .sample-plate:hover {
+            background: rgba(0,194,224,0.12);
+            border-color: var(--cyan);
+            color: #fff;
+        }
+
+        /* ============================================================
+           TARJETA DE RESULTADO DE BÚSQUEDA (con cumplimiento)
+        ============================================================ */
+        .result-card-modern {
+            display: none;
+            background: var(--surface-card);
+            border-radius: var(--radius-2xl);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin: 2rem auto 0;
+            max-width: 820px;
+            animation: fadeSlideUp 0.5s ease;
+            transition: all 0.3s;
+        }
+        .result-card-modern.visible { display: block; }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card-header {
+            background: linear-gradient(135deg, var(--navy), var(--navy-light));
+            padding: 1.2rem 2rem;
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
-            position: relative;
-            z-index: 1;
-            margin-top: auto;
+            gap: 0.8rem;
         }
-        .card-tipo {
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: rgba(255,255,255,0.7);
-            background: rgba(255,255,255,0.08);
-            padding: 2px 12px;
-            border-radius: 50px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .card-estado {
-            font-size: 0.7rem;
+        .result-card-header .plate {
+            font-family: var(--font-head);
+            font-size: 1.8rem;
             font-weight: 700;
-            padding: 3px 12px;
+            color: #fff;
+            letter-spacing: 0.04em;
+        }
+        .result-card-header .plate small {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 0;
+        }
+        .result-card-header .status-badge {
+            padding: 0.35rem 1.2rem;
             border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
-        .card-estado.activo {
-            background: rgba(34,197,94,0.15);
+        .status-badge.cumple {
+            background: rgba(34,197,94,0.2);
             color: #4ADE80;
-            border: 1px solid rgba(34,197,94,0.25);
+            border: 1px solid rgba(34,197,94,0.3);
         }
-        .card-estado.mantenimiento {
-            background: rgba(245,166,35,0.15);
+        .status-badge.parcial {
+            background: rgba(245,166,35,0.2);
             color: #FBBF24;
-            border: 1px solid rgba(245,166,35,0.25);
+            border: 1px solid rgba(245,166,35,0.3);
         }
-        .card-estado.inactivo {
-            background: rgba(148,163,184,0.12);
-            color: #94A3B8;
-            border: 1px solid rgba(148,163,184,0.2);
+        .status-badge.proceso {
+            background: rgba(43,130,201,0.2);
+            color: #60A5FA;
+            border: 1px solid rgba(43,130,201,0.3);
+        }
+        .status-badge.nocumple {
+            background: rgba(239,68,68,0.2);
+            color: #F87171;
+            border: 1px solid rgba(239,68,68,0.3);
         }
 
-        .card-body {
-            padding: 1.2rem 1.4rem;
-            flex: 1;
+        .result-card-body {
+            padding: 1.8rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem 1.8rem;
+        }
+        .result-card-body .field {
             display: flex;
             flex-direction: column;
-            gap: 0.3rem;
+            gap: 0.1rem;
         }
-        .card-body .info-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-        }
-        .card-body .info-row .label {
+        .result-card-body .field .label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
             color: var(--text-muted);
-            font-weight: 500;
         }
-        .card-body .info-row .value {
+        .result-card-body .field .value {
             font-weight: 600;
             color: var(--text-main);
+            font-size: 0.95rem;
         }
-        .card-body .fecha {
-            font-size: 0.75rem;
-            color: var(--text-light);
-            margin-top: 0.3rem;
+        .result-card-body .field .value i {
+            margin-right: 6px;
+            color: var(--cyan);
+            width: 18px;
         }
-        .card-body .fecha i { margin-right: 4px; }
+        .result-card-body .field-full {
+            grid-column: 1 / -1;
+        }
 
-        .card-footer {
-            padding: 0.6rem 1.4rem;
+        .result-card-footer {
+            padding: 0.8rem 2rem;
             border-top: 1px solid var(--border);
+            background: var(--surface);
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.5rem;
-            font-size: 0.8rem;
-            background: var(--surface);
-            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            font-size: 0.75rem;
+            color: var(--text-muted);
         }
-        .card-footer .badge-iscv {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 10px;
-            border-radius: 20px;
+        .result-card-footer .badge-iscv {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 12px; border-radius: 20px;
             font-weight: 600;
-            font-size: 0.7rem;
         }
-        .badge-iscv.moroso {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-        .badge-iscv.al-dia {
-            background: #d1fae5;
-            color: #065f46;
-        }
+        .badge-iscv.moroso { background: #fee2e2; color: #991b1b; }
+        .badge-iscv.al-dia { background: #d1fae5; color: #065f46; }
         .badge-multas {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 10px;
-            border-radius: 20px;
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 12px; border-radius: 20px;
             font-weight: 600;
-            font-size: 0.7rem;
-            background: #fef3c7;
-            color: #92400e;
+            background: #fef3c7; color: #92400e;
         }
-        .badge-multas.sin-multas {
-            background: #d1fae5;
-            color: #065f46;
-        }
+        .badge-multas.sin-multas { background: #d1fae5; color: #065f46; }
 
-        .card-actions {
+        .result-card-actions {
+            padding: 0 2rem 1.5rem;
             display: flex;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
+            gap: 0.8rem;
             flex-wrap: wrap;
         }
-        .btn-card {
+        .btn-report {
             display: inline-flex; align-items: center; gap: 6px;
+            padding: 0.5rem 1.4rem;
+            border-radius: 50px;
+            font-family: var(--font-head);
+            font-weight: 600;
+            font-size: 0.8rem;
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            transition: 0.25s;
+            text-decoration: none;
+        }
+        .btn-report:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(239,68,68,0.4); }
+        .btn-close-result {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 0.5rem 1.4rem;
+            border-radius: 50px;
+            font-family: var(--font-head);
+            font-weight: 600;
+            font-size: 0.8rem;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1.5px solid var(--border);
+            transition: 0.25s;
+        }
+        .btn-close-result:hover { border-color: var(--text-muted); color: var(--text-main); }
+
+        /* ============================================================
+           SECCIÓN CUMPLIMIENTO INSTITUCIONAL
+        ============================================================ */
+        .compliance-section {
+            padding: 4rem 0;
+            background: var(--surface);
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .section-header .tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--cyan);
+            margin-bottom: 0.5rem;
+        }
+        .section-header .tag::before {
+            content:''; width:24px; height:2px; background: var(--cyan); border-radius:2px;
+        }
+        .section-header h2 {
+            font-family: var(--font-head);
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+        .section-header h2 em {
+            font-style: normal;
+            background: linear-gradient(90deg, var(--cyan), var(--blue-bright));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-header p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .semaphore-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+        .semaphore-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .semaphore-kpi {
+            background: var(--surface-card);
+            border-radius: var(--radius-xl);
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: 0.3s;
+        }
+        .semaphore-kpi:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .semaphore-kpi .num {
+            font-family: var(--font-head);
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+        .semaphore-kpi .num.green { color: var(--green); }
+        .semaphore-kpi .num.blue { color: var(--blue-bright); }
+        .semaphore-kpi .num.amber { color: var(--amber); }
+        .semaphore-kpi .num.red { color: var(--danger); }
+        .semaphore-kpi .label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+        .semaphore-bar {
+            background: var(--surface-card);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .semaphore-bar .bar-track {
+            height: 20px;
+            border-radius: 50px;
+            background: var(--border);
+            overflow: hidden;
+            display: flex;
+            margin: 0.5rem 0;
+        }
+        .semaphore-bar .bar-track .segment {
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+        .semaphore-bar .bar-track .segment.green { background: var(--green); }
+        .semaphore-bar .bar-track .segment.blue { background: var(--blue-bright); }
+        .semaphore-bar .bar-track .segment.amber { background: var(--amber); }
+        .semaphore-bar .bar-track .segment.red { background: var(--danger); }
+        .semaphore-bar .global-pct {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--navy);
+        }
+        .semaphore-legend {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .semaphore-legend span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .semaphore-legend .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot.green { background: var(--green); }
+        .dot.blue { background: var(--blue-bright); }
+        .dot.amber { background: var(--amber); }
+        .dot.red { background: var(--danger); }
+
+        /* ============================================================
+           REPOSITORIO POR INSTITUCIÓN (nuevo diseño tipo dashboard)
+        ============================================================ */
+        .repo-instituciones {
+            margin-top: 2rem;
+        }
+        .repo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .repo-header .tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--cyan);
+            margin-bottom: 0.25rem;
+        }
+        .repo-header .tag::before {
+            content:''; width:24px; height:2px; background: var(--cyan); border-radius:2px;
+        }
+        .repo-header h3 {
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+        .repo-header h3 em {
+            font-style: normal;
+            background: linear-gradient(90deg, var(--cyan), var(--blue-bright));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .repo-search-box {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.2rem 0.2rem 0.2rem 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .repo-search-box input {
+            border: none;
+            background: transparent;
+            padding: 0.4rem 0;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 160px;
+            color: var(--text-main);
+        }
+        .repo-search-box input::placeholder { color: var(--text-light); }
+        .repo-search-box .btn-sm {
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            border-radius: 50px;
+        }
+
+        .repo-two-col {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+        .repo-list-wrap {
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            border-right: 1px solid var(--border);
+        }
+        .repo-list-wrap::-webkit-scrollbar { width: 6px; }
+        .repo-list-wrap::-webkit-scrollbar-track { background: var(--surface); border-radius: 10px; }
+        .repo-list-wrap::-webkit-scrollbar-thumb { background: var(--blue-bright); border-radius: 10px; }
+
+        .repo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .repo-item {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 0.6rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .repo-item:hover {
+            border-color: var(--cyan);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+        .repo-item.active {
+            border-color: var(--cyan);
+            background: rgba(0,194,224,0.08);
+            box-shadow: 0 0 0 2px rgba(0,194,224,0.15);
+        }
+        .repo-item .name {
+            font-weight: 500;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .repo-item .count {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--cyan);
+            background: rgba(0,194,224,0.1);
+            padding: 0.05rem 0.6rem;
+            border-radius: 50px;
+            flex-shrink: 0;
+        }
+
+        /* Panel derecho - dashboard */
+        .repo-detail {
+            background: var(--surface-card);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .repo-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+        .repo-detail-header h4 {
+            font-family: var(--font-head);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .repo-detail-header .pct {
+            font-family: var(--font-head);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--green);
+        }
+        .repo-detail-header .pct small {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .repo-detail-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+        .repo-detail-stat {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 0.6rem 0.4rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .repo-detail-stat .num {
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .repo-detail-stat .num.green { color: var(--green); }
+        .repo-detail-stat .num.blue { color: var(--blue-bright); }
+        .repo-detail-stat .num.amber { color: var(--amber); }
+        .repo-detail-stat .num.red { color: var(--danger); }
+        .repo-detail-stat .lbl {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Distribución por estado - barras horizontales */
+        .distro-section-detail {
+            margin: 1.2rem 0 1.5rem;
+        }
+        .distro-section-detail h5 {
+            font-family: var(--font-head);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: var(--text-main);
+        }
+        .distro-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.4rem;
+        }
+        .distro-row .distro-label {
+            width: 90px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .distro-row .distro-label .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .distro-row .distro-bar-track {
+            flex: 1;
+            height: 8px;
+            border-radius: 20px;
+            background: var(--border);
+            overflow: hidden;
+        }
+        .distro-row .distro-bar-track .distro-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.6s ease;
+        }
+        .distro-row .distro-bar-track .distro-fill.green { background: var(--green); }
+        .distro-row .distro-bar-track .distro-fill.blue { background: var(--blue-bright); }
+        .distro-row .distro-bar-track .distro-fill.amber { background: var(--amber); }
+        .distro-row .distro-bar-track .distro-fill.red { background: var(--danger); }
+        .distro-row .distro-value {
+            width: 36px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        /* Composición - barra de resumen */
+        .composition-bar {
+            margin-top: 0.5rem;
+        }
+        .composition-bar h5 {
+            font-family: var(--font-head);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: var(--text-main);
+        }
+        .composition-bar .comp-track {
+            height: 14px;
+            border-radius: 20px;
+            background: var(--border);
+            overflow: hidden;
+            display: flex;
+        }
+        .composition-bar .comp-track .comp-segment {
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+        .composition-bar .comp-track .comp-segment.green { background: var(--green); }
+        .composition-bar .comp-track .comp-segment.blue { background: var(--blue-bright); }
+        .composition-bar .comp-track .comp-segment.amber { background: var(--amber); }
+        .composition-bar .comp-track .comp-segment.red { background: var(--danger); }
+        .composition-bar .comp-legend {
+            display: flex;
+            gap: 1.2rem;
+            margin-top: 0.3rem;
+            flex-wrap: wrap;
+        }
+        .composition-bar .comp-legend span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .composition-bar .comp-legend .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ============================================================
+           CATÁLOGO INSTITUCIONAL (con cumplimiento)
+        ============================================================ */
+        .catalog-section {
+            padding: 3rem 0 4rem;
+            background: var(--surface-card);
+            border-top: 1px solid var(--border);
+        }
+        .catalog-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+        .catalog-controls .left {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .catalog-controls .right {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+        .catalog-controls input {
+            padding: 0.5rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 50px;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            background: var(--surface);
+            color: var(--text-main);
+            min-width: 180px;
+            transition: 0.2s;
+        }
+        .catalog-controls input:focus {
+            outline: none;
+            border-color: var(--blue-bright);
+            box-shadow: 0 0 0 3px rgba(43,130,201,0.12);
+        }
+        .btn-sm {
             padding: 0.4rem 1rem;
             border-radius: 50px;
             font-family: var(--font-head);
             font-weight: 600;
             font-size: 0.75rem;
             border: none;
-            transition: all 0.2s;
-            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
-        .btn-card-primary {
+        .btn-sm.primary {
+            background: var(--cyan);
+            color: var(--navy);
+        }
+        .btn-sm.primary:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,194,224,0.3); }
+        .btn-sm.secondary {
             background: var(--navy);
             color: #fff;
         }
-        .btn-card-primary:hover {
-            background: var(--blue);
-            transform: translateY(-2px);
-        }
-        .btn-card-outline {
+        .btn-sm.secondary:hover { background: var(--navy-light); transform: translateY(-2px); }
+        .btn-sm.outline {
             background: transparent;
             color: var(--text-muted);
             border: 1.5px solid var(--border);
         }
-        .btn-card-outline:hover {
-            border-color: var(--blue-bright);
-            color: var(--blue-bright);
-        }
+        .btn-sm.outline:hover { border-color: var(--blue-bright); color: var(--blue-bright); }
 
-        .no-results {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-muted);
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            background: var(--surface-card);
+            box-shadow: var(--shadow-sm);
         }
-        .no-results i { font-size: 2.5rem; color: var(--cyan); margin-bottom: 1rem; }
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .table-wrap thead {
+            background: var(--navy);
+            color: #fff;
+        }
+        .table-wrap thead th {
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+        }
+        .table-wrap thead th i {
+            margin-left: 4px;
+            opacity: 0.5;
+            font-size: 0.6rem;
+        }
+        .table-wrap tbody td {
+            padding: 0.5rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-wrap tbody tr:hover {
+            background: rgba(0,194,224,0.04);
+        }
+        .table-wrap tbody tr:last-child td { border-bottom: none; }
 
-        /* Paginación */
         .pagination-wrap {
             display: flex;
             justify-content: center;
             gap: 0.4rem;
-            margin-top: 2.5rem;
+            margin-top: 1.5rem;
             flex-wrap: wrap;
         }
         .pagination-wrap button {
-            padding: 0.5rem 1rem;
+            padding: 0.4rem 0.9rem;
             border: 1px solid var(--border);
             border-radius: 8px;
             background: #fff;
             font-family: var(--font-body);
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
-            transition: all 0.2s;
+            transition: 0.2s;
             cursor: pointer;
         }
         .pagination-wrap button.active {
@@ -900,94 +1098,123 @@
         }
 
         /* ============================================================
-           MODAL DE DETALLES
+           AUDITORÍA SOCIAL Y MARCO LEGAL
         ============================================================ */
-        .modal-overlay {
-            position: fixed; inset: 0; z-index: 1000;
-            background: rgba(5,17,31,0.75);
-            backdrop-filter: blur(12px) saturate(1.4);
-            display: flex; align-items: center; justify-content: center;
-            padding: 1.5rem;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .modal-overlay.active {
-            opacity: 1; pointer-events: all;
-        }
-        .modal-content {
+        .audit-section {
+            padding: 4rem 0;
             background: var(--surface-card);
-            border-radius: var(--radius-2xl);
-            width: 100%; max-width: 700px;
-            max-height: 90vh;
-            overflow: hidden;
-            display: flex; flex-direction: column;
-            box-shadow: 0 32px 80px rgba(5,17,31,0.45), 0 0 0 1px rgba(0,194,224,0.12);
-            transform: translateY(24px) scale(0.97);
-            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+            border-top: 1px solid var(--border);
         }
-        .modal-overlay.active .modal-content {
-            transform: translateY(0) scale(1);
+        .audit-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
         }
-        .modal-header {
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #1a4a7a 100%);
-            padding: 1.8rem 2rem;
-            position: relative;
-            flex-shrink: 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .audit-step {
+            text-align: center;
+            padding: 1.5rem 1.2rem;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            transition: 0.3s;
         }
-        .modal-header h3 {
-            font-family: var(--font-head);
-            font-size: 1.3rem;
-            color: #fff;
-        }
-        .modal-close {
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: #fff;
-            width: 36px; height: 36px;
-            border-radius: 50%;
-            display: flex;
+        .audit-step:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .audit-step .step-num {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .modal-close:hover { background: rgba(239,68,68,0.7); }
-        .modal-body {
-            padding: 2rem;
-            overflow-y: auto;
-            flex: 1;
-        }
-        .modal-detail-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .modal-detail-item {
-            background: var(--surface);
-            border-radius: 12px;
-            padding: 0.8rem 1.2rem;
-            border: 1px solid var(--border);
-        }
-        .modal-detail-item .lbl {
-            font-size: 0.7rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--cyan);
+            color: var(--navy);
+            font-family: var(--font-head);
             font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .audit-step h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+        .audit-step p {
             color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
         }
-        .modal-detail-item .val {
+        .audit-cta {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+
+        .legal-section {
+            padding: 4rem 0;
+            background: var(--navy-light);
+            color: #fff;
+        }
+        .legal-section .section-header h2 { color: #fff; }
+        .legal-section .section-header p { color: rgba(255,255,255,0.6); }
+        .legal-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .legal-card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem 1.2rem;
+            transition: 0.3s;
+        }
+        .legal-card:hover {
+            background: rgba(255,255,255,0.14);
+            transform: translateY(-4px);
+        }
+        .legal-card .icon {
+            font-size: 1.8rem;
+            color: var(--cyan);
+            margin-bottom: 0.75rem;
+        }
+        .legal-card h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+        .legal-card p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .legal-cta {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+        .btn-legal {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 0.9rem 2.2rem;
+            border-radius: 50px;
+            font-family: var(--font-head);
+            font-weight: 700;
             font-size: 0.95rem;
-            font-weight: 500;
-            color: var(--text-main);
-            margin-top: 2px;
+            border: none;
+            transition: 0.25s;
+            cursor: pointer;
+            background: var(--cyan);
+            color: var(--navy);
+            box-shadow: 0 0 32px rgba(0,194,224,0.3);
+            text-decoration: none;
         }
-        .modal-detail-item.full { grid-column: 1 / -1; }
+        .btn-legal:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(0,194,224,0.5);
+            background: #00ddf7;
+        }
 
         /* ============================================================
-           SECCIÓN DE DENUNCIA
+           SECCIÓN DENUNCIA
         ============================================================ */
         .denuncia-section {
             padding: 4rem 0;
@@ -1046,7 +1273,7 @@
         }
         .denuncia-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 1.5rem;
             margin-bottom: 2.5rem;
         }
@@ -1119,7 +1346,7 @@
         }
 
         /* ============================================================
-           SECCIÓN FAQ
+           FAQ (sin cambios)
         ============================================================ */
         .faq-section {
             padding: 4rem 0;
@@ -1188,7 +1415,7 @@
         .faq-item.open .faq-a { max-height: 300px; padding-bottom: 1.1rem; }
 
         /* ============================================================
-           FOOTER
+           FOOTER (con nuevo logo)
         ============================================================ */
         .footer {
             background: var(--navy);
@@ -1202,7 +1429,14 @@
             padding-bottom: 2.5rem;
             border-bottom: 1px solid rgba(255,255,255,0.08);
         }
-        .footer-brand img { height: 52px; width: auto; margin-bottom: 1rem; }
+        .footer-brand .logos-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .footer-brand img { height: 52px; width: auto; }
         .footer-brand p { font-size: 0.85rem; line-height: 1.7; }
         .footer-col h4 {
             font-family: var(--font-head);
@@ -1278,17 +1512,28 @@
         ============================================================ */
         @media (max-width: 1100px) {
             .footer-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .semaphore-grid { grid-template-columns: 1fr; }
+            .semaphore-kpis { grid-template-columns: repeat(2,1fr); }
+            .audit-grid { grid-template-columns: 1fr 1fr; }
+            .legal-grid { grid-template-columns: 1fr 1fr; }
+            .repo-two-col { grid-template-columns: 1fr; }
+            .repo-list-wrap {
+                max-height: 220px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding-bottom: 0.5rem;
+                margin-bottom: 1rem;
+            }
+            .repo-list { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+            .repo-item { flex: 0 0 auto; }
         }
         @media (max-width: 900px) {
             .footer-grid { grid-template-columns: 1fr 1fr; }
             .denuncia-grid { grid-template-columns: 1fr 1fr; }
-            .modal-detail-grid { grid-template-columns: 1fr; }
-            .about-platform .about-grid {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-            .about-platform .about-image { order: -1; }
-            .about-platform .about-image img { max-width: 400px; }
+            .result-card-body { grid-template-columns: 1fr; }
+            .repo-detail-stats { grid-template-columns: 1fr 1fr; }
+            .catalog-controls { flex-direction: column; align-items: stretch; }
+            .catalog-controls .left, .catalog-controls .right { width: 100%; justify-content: center; }
         }
         @media (max-width: 680px) {
             .menu-toggle { display: flex; }
@@ -1339,37 +1584,66 @@
                 font-size: 0.8rem;
             }
             .submenu li a:hover { border-left: none; }
-            .hero { padding: 3rem 0 2rem; }
-            .stats-ribbon { border-radius: 16px; padding: 0.3rem; }
-            .search-box { padding: 1.5rem; }
-            .filter-grid { grid-template-columns: 1fr; }
-            .denuncia-grid { grid-template-columns: 1fr; }
+
+            .search-hero { padding: 3rem 0 2.5rem; }
+            .search-box-main {
+                flex-direction: column;
+                background: transparent;
+                border: none;
+                padding: 0;
+                gap: 10px;
+            }
+            .search-box-main input {
+                background: rgba(255,255,255,0.06);
+                border-radius: 60px;
+                padding: 0.8rem 1.4rem;
+                border: 1px solid rgba(255,255,255,0.08);
+                width: 100%;
+                color: #fff;
+            }
+            .search-box-main .btn-primary {
+                width: 100%;
+                justify-content: center;
+            }
+            .search-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            .sample-plates { justify-content: center; }
+            .result-card-header { flex-direction: column; align-items: stretch; text-align: center; }
+            .result-card-body { padding: 1.2rem; }
+            .result-card-footer { flex-direction: column; align-items: center; text-align: center; }
+            .result-card-actions { justify-content: center; }
+
+            .semaphore-kpis { grid-template-columns: 1fr 1fr; }
+            .semaphore-bar .global-pct { font-size: 1.6rem; }
+            .repo-list { flex-direction: column; flex-wrap: nowrap; }
+            .repo-item { flex: unset; }
+            .repo-detail-stats { grid-template-columns: 1fr 1fr; }
+            .audit-grid { grid-template-columns: 1fr; }
+            .legal-grid { grid-template-columns: 1fr; }
+
             .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
             .footer-bottom { flex-direction: column; align-items: center; text-align: center; }
             .footer-logos { justify-content: center; }
             .footer-logos img { height: 2.5cm; }
-            .dir-grid { grid-template-columns: 1fr; }
-            .modal-content { max-width: 95%; }
-            .about-platform .about-features { grid-template-columns: 1fr; }
-            .about-platform .about-image img { max-width: 100%; }
-            .image-modal { padding: 1rem; }
-            .image-modal-close { top: 0.8rem; right: 0.8rem; font-size: 2.2rem; width: 40px; height: 40px; }
-            .image-modal-content { max-width: 98%; max-height: 80vh; }
-            .image-overlay i { font-size: 2.2rem; }
-            .image-overlay span { font-size: 0.75rem; padding: 0.2rem 1rem; }
+            .denuncia-grid { grid-template-columns: 1fr; }
+            .denuncia-actions { flex-direction: column; align-items: center; }
+            .btn-denuncia { width: 100%; justify-content: center; }
+            .table-wrap { font-size: 0.7rem; }
+            .table-wrap thead th, .table-wrap tbody td { padding: 0.4rem 0.5rem; }
         }
         @media (max-width: 400px) {
-            .filter-actions { flex-direction: column; align-items: stretch; }
-            .view-toggle { width: 100%; justify-content: center; }
-            .image-overlay i { font-size: 1.8rem; }
-            .image-overlay span { font-size: 0.65rem; }
+            .semaphore-kpis { grid-template-columns: 1fr 1fr; }
+            .repo-detail-stats { grid-template-columns: 1fr 1fr; }
+            .result-card-body .field .value { font-size: 0.85rem; }
         }
     </style>
 </head>
 <body>
 
 <!-- ============================================================
-     HEADER
+     HEADER (sin cambios)
 ============================================================ -->
 <header class="site-header" id="siteHeader">
     <div class="container">
@@ -1419,143 +1693,309 @@
 </header>
 
 <!-- ============================================================
-     HERO (con KPIs)
+     HERO DE BÚSQUEDA
 ============================================================ -->
-<section class="hero">
-    <div class="hero-bg"></div>
-    <div class="container hero-inner">
-        <div class="hero-eyebrow" style="color: var(--cyan);">
-            <span></span> Transparencia y rendición de cuentas
-        </div>
-        <h1>Transparencia <br><em>Vehicular</em></h1>
-        <p class="hero-sub">Consulta la información de los vehículos oficiales y contribuye al control ciudadano.</p>
+<section class="search-hero">
+    <div class="search-hero-bg"></div>
+    <div class="container search-hero-inner">
+        <div class="badge"><span></span> Consulta de Vehículo Oficial</div>
+        <h1>Placa <em>Transparente</em></h1>
+        <p class="sub">Consulte la información pública de un vehículo oficial ingresando su número de placa. Verifique su cumplimiento con la normativa 2024.</p>
 
-        <!-- Estadísticas KPIs -->
-        <div class="stats-ribbon">
-            <div class="stats-grid">
-                <div class="stat-cell"><div class="stat-icon"><i class="fas fa-car"></i></div><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total Vehículos</div></div>
-                <div class="stat-cell"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-num" id="statActive">0</div><div class="stat-lbl">Activos</div></div>
-                <div class="stat-cell"><div class="stat-icon"><i class="fas fa-tools"></i></div><div class="stat-num" id="statMaintenance">0</div><div class="stat-lbl">Mantenimiento</div></div>
-                <div class="stat-cell"><div class="stat-icon"><i class="fas fa-ban"></i></div><div class="stat-num" id="statInactive">0</div><div class="stat-lbl">Inactivos</div></div>
+        <div class="search-box-main">
+            <input type="text" id="plateInput" placeholder="Ingrese el número de placa, ej. O-123ABC" />
+            <button class="btn-primary" id="searchBtn"><i class="fas fa-search"></i> Consultar</button>
+            <div class="search-actions">
+                <button class="btn-icon" id="cameraBtn" title="Tomar foto (OCR)"><i class="fas fa-camera"></i></button>
+                <button class="btn-icon" id="voiceBtn" title="Buscar por voz"><i class="fas fa-microphone"></i></button>
+                <input type="file" id="fileInput" accept="image/*" style="display:none;">
+            </div>
+        </div>
+
+        <div class="sample-plates-wrapper">
+            <span class="sample-plates-label"><i class="fas fa-lightbulb"></i> Ejemplos de búsqueda:</span>
+            <div class="sample-plates">
+                <span class="sample-plate" data-plate="O-123ABC">O-123ABC</span>
+                <span class="sample-plate" data-plate="P-456DEF">P-456DEF</span>
+                <span class="sample-plate" data-plate="TC-901STU">TC-901STU</span>
+                <span class="sample-plate" data-plate="A-246VWX">A-246VWX</span>
+                <span class="sample-plate" data-plate="M-789GHI">M-789GHI</span>
+            </div>
+        </div>
+
+        <!-- Tarjeta de resultado de búsqueda -->
+        <div class="result-card-modern" id="resultCard">
+            <div class="result-card-header">
+                <span class="plate" id="resultPlate">O-123ABC <small>· Placa oficial</small></span>
+                <span class="status-badge cumple" id="resultStatus"><i class="fas fa-check-circle"></i> Cumple</span>
+            </div>
+            <div class="result-card-body" id="resultBody"></div>
+            <div class="result-card-footer" id="resultFooter"></div>
+            <div class="result-card-actions">
+                <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener" class="btn-report"><i class="fas fa-flag"></i> Reportar irregularidad</a>
+                <button class="btn-close-result" id="closeResult"><i class="fas fa-times"></i> Cerrar</button>
             </div>
         </div>
     </div>
 </section>
 
 <!-- ============================================================
-     SECCIÓN INFORMATIVA (con ampliación de imagen)
+     CUMPLIMIENTO INSTITUCIONAL
 ============================================================ -->
-<section class="about-platform">
+<section class="compliance-section" id="complianceSection">
     <div class="container">
-        <div class="about-grid">
-            <div class="about-text">
-                <div class="tag"><span></span> Conoce la plataforma</div>
-                <h2>Información vehicular <br><em>al alcance de tu mano</em></h2>
-                <p>Transparencia Vehicular es una herramienta digital que pone a disposición de la ciudadanía información clara y actualizada sobre los vehículos oficiales del Organismo Ejecutivo. A través de filtros inteligentes, podrás conocer la dependencia, estado, uso autorizado y situación de ISCV y multas de cada unidad.</p>
-                <p>Esta plataforma fortalece el control social y la rendición de cuentas, permitiendo que cualquier persona pueda verificar el uso de los recursos públicos de manera sencilla y transparente.</p>
-                <div class="about-features">
-                    <div class="feature-item"><i class="fas fa-search"></i><span>Búsqueda avanzada</span></div>
-                    <div class="feature-item"><i class="fas fa-file-alt"></i><span>Datos oficiales</span></div>
-                    <div class="feature-item"><i class="fas fa-download"></i><span>Exporta resultados</span></div>
-                    <div class="feature-item"><i class="fas fa-flag"></i><span>Denuncia irregularidades</span></div>
-                </div>
-            </div>
-            <div class="about-image">
-                <div class="image-zoom-container" onclick="openImageModal(this)">
-                    <img src="https://i.postimg.cc/15n9Qzdm/vehiculo-Gobierno.jpg" alt="Vehículos oficiales">
-                    <div class="image-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <span>Ampliar</span>
-                    </div>
-                </div>
-            </div>
+        <div class="section-header">
+            <div class="tag"><span></span> Cumplimiento institucional</div>
+            <h2>Semáforo del <em>parque vehicular</em> del Estado</h2>
+            <p>Cada institución es evaluada según la Normativa 2024 para el uso adecuado de vehículos oficiales. Este semáforo refleja el porcentaje de placas que cumplen íntegramente con la normativa.</p>
         </div>
-    </div>
-</section>
 
-<!-- ============================================================
-     SECCIÓN DE BÚSQUEDA (estilo unificado)
-============================================================ -->
-<section class="search-section">
-    <div class="container">
-        <div class="search-box">
-            <div class="section-header" style="margin-bottom: 1.5rem;">
-                <div class="section-tag">Búsqueda avanzada</div>
-                <h2 class="section-title">Filtra vehículos oficiales</h2>
-                <p class="section-sub">Utiliza los filtros para encontrar rápidamente la información que necesitas.</p>
-            </div>
-            <form id="searchForm" onsubmit="event.preventDefault(); applyFilters();">
-                <div class="filter-grid">
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-layer-group"></i> Tipo Institución</label>
-                        <select id="filterTipoInst"><option value="">Todos</option></select>
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-building"></i> Institución</label>
-                        <select id="filterInstitucion"><option value="">Todas</option></select>
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-tag"></i> Siglas</label>
-                        <select id="filterSiglas"><option value="">Todas</option></select>
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-tag"></i> Tipo de Placa</label>
-                        <select id="filterTipoPlaca"><option value="">Todos</option></select>
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-id-card"></i> Placa</label>
-                        <input type="text" id="filterPlaca" placeholder="Ej: O-1001BB">
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-circle"></i> Estado</label>
-                        <select id="filterEstado"><option value="">Todos</option></select>
-                    </div>
-                    <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-credit-card"></i> ISCV</label>
-                        <select id="filterIscv"><option value="">Todos</option>
-                            <option value="Al día">Al día</option>
-                            <option value="Pendiente">Pendiente</option>
-                            <option value="Vencido">Vencido</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="filter-actions">
-                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                        <div class="view-toggle" id="viewToggle">
-                            <button class="active" data-view="grid"><i class="fas fa-th"></i> Tarjetas</button>
-                            <button data-view="list"><i class="fas fa-list"></i> Lista</button>
-                        </div>
-                        <button type="button" class="btn-secondary" onclick="resetFilters()"><i class="fas fa-undo-alt"></i> Limpiar</button>
-                        <button type="submit" class="btn-primary"><i class="fas fa-search"></i> Consultar</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</section>
-
-<!-- ============================================================
-     RESULTADOS (con paginación)
-============================================================ -->
-<section class="results-section" id="resultsSection">
-    <div class="container">
-        <div id="counterBar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <div class="semaphore-grid">
             <div>
-                <span style="font-weight: 600; font-size: 1.1rem;">Resultados: <span id="resultCount">0</span></span>
+                <div class="semaphore-kpis" id="semaphoreKPIs">
+                    <div class="semaphore-kpi"><div class="num green" id="kpiCumple">0</div><div class="label">Cumple</div></div>
+                    <div class="semaphore-kpi"><div class="num blue" id="kpiParcial">0</div><div class="label">Parcial</div></div>
+                    <div class="semaphore-kpi"><div class="num amber" id="kpiProceso">0</div><div class="label">En proceso</div></div>
+                    <div class="semaphore-kpi"><div class="num red" id="kpiNoCumple">0</div><div class="label">No cumple</div></div>
+                </div>
+                <div style="margin-top:0.5rem; font-size:0.9rem; color:var(--text-muted);">
+                    <i class="fas fa-info-circle"></i> Basado en el estado del vehículo, multas e ISCV.
+                </div>
             </div>
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                <button class="btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.8rem;" onclick="exportToPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
-                <button class="btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.8rem;" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Excel</button>
-                <button class="btn-secondary" style="padding: 0.4rem 1.2rem; font-size: 0.8rem;" onclick="exportToCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+            <div class="semaphore-bar">
+                <div class="bar-track" id="semaphoreBar">
+                    <div class="segment green" style="width:0%;"></div>
+                    <div class="segment blue" style="width:0%;"></div>
+                    <div class="segment amber" style="width:0%;"></div>
+                    <div class="segment red" style="width:0%;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                    <span class="global-pct" id="globalPct">0%</span>
+                    <span style="font-weight:600; color:var(--text-muted);">del parque cumple normativa 2024</span>
+                </div>
+                <div class="semaphore-legend">
+                    <span><span class="dot green"></span> Cumple</span>
+                    <span><span class="dot blue"></span> Parcial</span>
+                    <span><span class="dot amber"></span> En proceso</span>
+                    <span><span class="dot red"></span> No cumple</span>
+                </div>
             </div>
         </div>
-        <div class="dir-grid" id="cardsContainer"></div>
-        <div class="pagination-wrap" id="paginationContainer"></div>
+
+        <!-- ============================================================
+             REPOSITORIO POR INSTITUCIÓN (con catálogo oficial)
+        ============================================================ -->
+        <div class="repo-instituciones">
+            <div class="repo-header">
+                <div>
+                    <div class="tag"><span></span> Repositorio institucional</div>
+                    <h3><em>Repositorio</em> por institución</h3>
+                </div>
+                <div class="repo-search-box">
+                    <input type="text" id="repoSearch" placeholder="Buscar institución..." />
+                    <button class="btn-sm primary" id="repoSearchBtn"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+
+            <div class="repo-two-col">
+                <!-- Panel izquierdo: listado -->
+                <div class="repo-list-wrap">
+                    <div class="repo-list" id="repoList"></div>
+                </div>
+
+                <!-- Panel derecho: dashboard -->
+                <div class="repo-detail" id="repoDetail">
+                    <div class="repo-detail-header">
+                        <h4 id="detailName">Ministerio de Gobernación</h4>
+                        <span class="pct" id="detailPct">100% <small>cumplimiento</small></span>
+                    </div>
+
+                    <!-- Tarjetas de indicadores -->
+                    <div class="repo-detail-stats" id="detailStats">
+                        <div class="repo-detail-stat"><div class="num" id="detailTotal">0</div><div class="lbl">Placas</div></div>
+                        <div class="repo-detail-stat"><div class="num green" id="detailCumple">0</div><div class="lbl">Cumple</div></div>
+                        <div class="repo-detail-stat"><div class="num amber" id="detailAlertas">0</div><div class="lbl">Con alertas</div></div>
+                        <div class="repo-detail-stat"><div class="num blue" id="detailExcepcional">0</div><div class="lbl">Uso excepcional</div></div>
+                    </div>
+
+                    <!-- Distribución por estado (barras horizontales) -->
+                    <div class="distro-section-detail" id="distroSection">
+                        <h5>Distribución por estado</h5>
+                        <div id="distroRows">
+                            <div class="distro-row">
+                                <span class="distro-label"><span class="dot green"></span> Cumple</span>
+                                <div class="distro-bar-track"><div class="distro-fill green" id="distroCumple" style="width:0%;"></div></div>
+                                <span class="distro-value" id="distroCumpleVal">0</span>
+                            </div>
+                            <div class="distro-row">
+                                <span class="distro-label"><span class="dot blue"></span> Parcial</span>
+                                <div class="distro-bar-track"><div class="distro-fill blue" id="distroParcial" style="width:0%;"></div></div>
+                                <span class="distro-value" id="distroParcialVal">0</span>
+                            </div>
+                            <div class="distro-row">
+                                <span class="distro-label"><span class="dot amber"></span> En proceso</span>
+                                <div class="distro-bar-track"><div class="distro-fill amber" id="distroProceso" style="width:0%;"></div></div>
+                                <span class="distro-value" id="distroProcesoVal">0</span>
+                            </div>
+                            <div class="distro-row">
+                                <span class="distro-label"><span class="dot red"></span> No cumple</span>
+                                <div class="distro-bar-track"><div class="distro-fill red" id="distroNoCumple" style="width:0%;"></div></div>
+                                <span class="distro-value" id="distroNoCumpleVal">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Composición (barra resumen) -->
+                    <div class="composition-bar">
+                        <h5>Composición</h5>
+                        <div class="comp-track" id="compTrack">
+                            <div class="comp-segment green" id="compCumple" style="width:0%;"></div>
+                            <div class="comp-segment blue" id="compParcial" style="width:0%;"></div>
+                            <div class="comp-segment amber" id="compProceso" style="width:0%;"></div>
+                            <div class="comp-segment red" id="compNoCumple" style="width:0%;"></div>
+                        </div>
+                        <div class="comp-legend">
+                            <span><span class="dot green"></span> Cumple</span>
+                            <span><span class="dot blue"></span> Parcial</span>
+                            <span><span class="dot amber"></span> En proceso</span>
+                            <span><span class="dot red"></span> No cumple</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
 <!-- ============================================================
-     SECCIÓN DE DENUNCIA
+     MARCO LEGAL
+============================================================ -->
+<section class="legal-section" id="legalSection">
+    <div class="container">
+        <div class="section-header">
+            <div class="tag" style="color:var(--cyan);"><span></span> Marco legal</div>
+            <h2>Normativa 2024 para el uso adecuado de <em>vehículos oficiales</em></h2>
+            <p>En 2024 el Presidente de la República emitió disposiciones específicas cuya observancia es objeto de auditoría social y verificación por la Contraloría General de Cuentas.</p>
+        </div>
+        <div class="legal-grid">
+            <div class="legal-card">
+                <div class="icon"><i class="fas fa-gavel"></i></div>
+                <h4>Uso institucional exclusivo</h4>
+                <p>Los vehículos del Estado deben utilizarse únicamente para las funciones asignadas a cada dependencia, en horarios y rutas justificadas.</p>
+            </div>
+            <div class="legal-card">
+                <div class="icon"><i class="fas fa-id-card"></i></div>
+                <h4>Identificación visible</h4>
+                <p>Toda unidad debe portar logotipo institucional, placa oficial y estar registrada en el inventario público de la entidad.</p>
+            </div>
+            <div class="legal-card">
+                <div class="icon"><i class="fas fa-clipboard-list"></i></div>
+                <h4>Bitácora y monitoreo</h4>
+                <p>Cada vehículo mantiene bitácora de recorridos actualizada y, cuando aplique, sistema de monitoreo GPS activo.</p>
+            </div>
+            <div class="legal-card">
+                <div class="icon"><i class="fas fa-check-double"></i></div>
+                <h4>Verificación de la CGC</h4>
+                <p>La Contraloría General de Cuentas realiza auditorías periódicas sobre el cumplimiento de estas disposiciones y publica sus hallazgos.</p>
+            </div>
+        </div>
+        <div class="legal-cta">
+            <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener" class="btn-legal"><i class="fas fa-pen-to-square"></i> Presentar denuncia</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     CATÁLOGO INSTITUCIONAL (con todas las instituciones)
+============================================================ -->
+<section class="catalog-section" id="catalogSection">
+    <div class="container">
+        <div class="section-header" style="text-align:left; margin-bottom:1.5rem;">
+            <div class="tag"><span></span> Inventario institucional</div>
+            <h2>Catálogo de <em>Instituciones</em></h2>
+            <p>Listado completo de todas las instituciones del Estado con sus indicadores de cumplimiento según la normativa 2024.</p>
+        </div>
+
+        <div class="catalog-controls">
+            <div class="left">
+                <input type="text" id="catalogSearch" placeholder="Buscar institución..." />
+                <select id="catalogFilterSector" style="padding:0.5rem 1rem;border:1.5px solid var(--border);border-radius:50px;font-family:var(--font-body);font-size:0.85rem;background:var(--surface);color:var(--text-main);">
+                    <option value="">Todos los tipos</option>
+                    <option value="Ministerios">Ministerios</option>
+                    <option value="Secretarías">Secretarías</option>
+                    <option value="Otras Dependencias">Otras Dependencias</option>
+                    <option value="Gobernaciones">Gobernaciones</option>
+                </select>
+            </div>
+            <div class="right">
+                <button class="btn-sm outline" onclick="exportCatalogPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button class="btn-sm outline" onclick="exportCatalogExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+                <button class="btn-sm outline" onclick="exportCatalogCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead id="catalogThead">
+                    <tr>
+                        <th data-sort="nombre">Institución <i class="fas fa-sort"></i></th>
+                        <th data-sort="siglas">Siglas <i class="fas fa-sort"></i></th>
+                        <th data-sort="sector">Tipo <i class="fas fa-sort"></i></th>
+                        <th data-sort="total" style="text-align:center;">Total <i class="fas fa-sort"></i></th>
+                        <th data-sort="cumple" style="text-align:center;">Cumple <i class="fas fa-sort"></i></th>
+                        <th data-sort="parcial" style="text-align:center;">Parcial <i class="fas fa-sort"></i></th>
+                        <th data-sort="proceso" style="text-align:center;">En proceso <i class="fas fa-sort"></i></th>
+                        <th data-sort="nocumple" style="text-align:center;">No cumple <i class="fas fa-sort"></i></th>
+                    </tr>
+                </thead>
+                <tbody id="catalogBody"></tbody>
+            </table>
+        </div>
+
+        <div class="pagination-wrap" id="catalogPagination"></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     AUDITORÍA SOCIAL (botón estilizado)
+============================================================ -->
+<section class="audit-section" id="auditSection">
+    <div class="container">
+        <div class="section-header">
+            <div class="tag"><span></span> Auditoría Social</div>
+            <h2>Del hallazgo a la denuncia, <em>en cuatro pasos</em></h2>
+            <p>Placa Transparente articula la observación ciudadana con la denuncia formal ante los Canales por la Integridad de la Presidencia de la República.</p>
+        </div>
+        <div class="audit-grid">
+            <div class="audit-step">
+                <div class="step-num">01</div>
+                <h4>Observa y documenta</h4>
+                <p>Registra la placa del vehículo, fecha, hora y ubicación. Si es posible, toma una fotografía visible de la placa como evidencia del uso irregular.</p>
+            </div>
+            <div class="audit-step">
+                <div class="step-num">02</div>
+                <h4>Consulta en Placa Transparente</h4>
+                <p>Ingresa la placa en el buscador. Verifica a qué institución pertenece, quién la tiene asignada y cuál es su uso autorizado según la normativa vigente.</p>
+            </div>
+            <div class="audit-step">
+                <div class="step-num">03</div>
+                <h4>Contrasta con la normativa 2024</h4>
+                <p>Confirma si el uso observado se encuentra fuera de las funciones institucionales, del horario asignado o del propósito declarado del vehículo.</p>
+            </div>
+            <div class="audit-step">
+                <div class="step-num">04</div>
+                <h4>Denuncia en Canales por la Integridad</h4>
+                <p>Presenta tu reporte con la evidencia recabada en la plataforma oficial de la Presidencia. Tu denuncia se canaliza a la autoridad administrativa competente.</p>
+            </div>
+        </div>
+        <div class="audit-cta">
+            <a href="https://vigilando.pia.gob.gt/#/inicio" target="_blank" rel="noopener" class="btn-legal"><i class="fas fa-shield"></i> Ir a Canales por la Integridad</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SECCIÓN DENUNCIA
 ============================================================ -->
 <section class="denuncia-section">
     <div class="container denuncia-inner">
@@ -1656,14 +2096,17 @@
 </section>
 
 <!-- ============================================================
-     FOOTER
+     FOOTER (con nuevo logo)
 ============================================================ -->
 <footer class="footer">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
-                <img src="https://i.postimg.cc/JnhTXzJZ/Logo-gobierno.png" alt="Gobierno de Guatemala">
-                <img src="https://i.postimg.cc/7ZfBzcr6/logo-PIA.png" alt="Portal Integridad Activa" style="height:52px; width:auto; object-fit:contain; opacity:0.9; margin-top:0.5rem;">
+                <div class="logos-row">
+                    <img src="https://i.postimg.cc/JnhTXzJZ/Logo-gobierno.png" alt="Gobierno de Guatemala">
+                    <img src="https://i.postimg.cc/7ZfBzcr6/logo-PIA.png" alt="Portal Integridad Activa" style="height:52px; width:auto; object-fit:contain; opacity:0.9;">
+                    <img src="https://i.postimg.cc/FFWVtV0N/Placatransparentefondo-Blanco.png" alt="Placa Transparente" style="height:48px; width:auto; object-fit:contain;">
+                </div>
                 <p>Tu Gobierno en Números — Tableros de Rendición de Cuentas del Organismo Ejecutivo.</p>
             </div>
             <div class="footer-col">
@@ -1710,402 +2153,548 @@
             <p>© Gobierno de Guatemala 2025. Comprometidos con la integridad pública.</p>
             <div class="footer-logos">
                 <img src="https://i.postimg.cc/JnhTXzJZ/Logo-gobierno.png" alt="Logo gobierno" style="height:36px; width:auto; opacity:0.6;">
-                <img src="https://i.postimg.cc/sxB7frRm/gobierno-en-numeros-V2.png" alt="Tu Gobierno en Números" style="height:36px; width:auto; opacity:0.6;">
+                <img src="https://i.postimg.cc/FFWVtV0N/Placatransparentefondo-Blanco.png" alt="Placa Transparente" style="height:36px; width:auto; opacity:0.6;">
             </div>
         </div>
     </div>
 </footer>
 
 <!-- ============================================================
-     MODAL DE DETALLES
-============================================================ -->
-<div id="detailModal" class="modal-overlay">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3 id="modalTitle">Detalles del vehículo</h3>
-            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body" id="modalBody">
-            <!-- Se llena dinámicamente -->
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================
-     MODAL DE AMPLIACIÓN DE IMAGEN
-============================================================ -->
-<div id="imageModal" class="image-modal">
-    <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
-    <img class="image-modal-content" id="modalImage" src="" alt="Vehículo ampliado">
-</div>
-
-<!-- ============================================================
-     SCRIPTS
+     SCRIPTS (carga de datos desde JSON)
 ============================================================ -->
 <script>
-    // ============================================
-    // VARIABLE GLOBAL DE VEHÍCULOS
-    // ============================================
+    // ============================================================
+    // VARIABLES GLOBALES
+    // ============================================================
+    let catalogInstituciones = [];
     let vehicles = [];
+    let vehicleToInstitution = [];
+    let catalogData = [];
+    let catalogPage = 1;
+    let catalogPageSize = 10;
+    let catalogSort = { key: 'nombre', dir: 'asc' };
+    let detailChartInstance = null;
 
-    // ============================================
-    // REFERENCIAS DOM
-    // ============================================
-    const $filterTipoInst = document.getElementById('filterTipoInst');
-    const $filterInstitucion = document.getElementById('filterInstitucion');
-    const $filterSiglas = document.getElementById('filterSiglas');
-    const $filterTipoPlaca = document.getElementById('filterTipoPlaca');
-    const $filterPlaca = document.getElementById('filterPlaca');
-    const $filterEstado = document.getElementById('filterEstado');
-    const $filterIscv = document.getElementById('filterIscv');
-    const $cardsContainer = document.getElementById('cardsContainer');
-    const $resultCount = document.getElementById('resultCount');
-    const $statTotal = document.getElementById('statTotal');
-    const $statActive = document.getElementById('statActive');
-    const $statMaintenance = document.getElementById('statMaintenance');
-    const $statInactive = document.getElementById('statInactive');
-    const $viewToggle = document.getElementById('viewToggle');
-    const $modal = document.getElementById('detailModal');
-    const $modalBody = document.getElementById('modalBody');
-    const $modalTitle = document.getElementById('modalTitle');
-    const $paginationContainer = document.getElementById('paginationContainer');
-
-    let currentView = 'grid';
-    let currentPage = 1;
-    const itemsPerPage = 9;
-
-    // ============================================
-    // CARGAR DATOS DESDE JSON
-    // ============================================
+    // ============================================================
+    // CARGA DE DATOS DESDE JSON
+    // ============================================================
     async function loadData() {
         try {
             const response = await fetch('vehiculos.json');
-            if (!response.ok) throw new Error('No se pudo cargar el archivo JSON');
+            if (!response.ok) {
+                throw new Error('No se pudo cargar el archivo vehiculos.json');
+            }
             const data = await response.json();
-            vehicles = data;
-            initApp();
+            catalogInstituciones = data.catalogInstituciones;
+            vehicles = data.vehicles;
+            
+            // Inicializar la aplicación después de cargar los datos
+            initializeApp();
         } catch (error) {
-            console.warn('Error cargando JSON, usando datos de respaldo.', error);
-            // Datos de respaldo mínimos
-            vehicles = [
-                { id:1, placa:"O-1001BB", tipo_placa:"O", institucion:{nombre:"Ministerio de Finanzas Públicas", siglas:"MINFIN", tipo:"Ministerio", dependencia:"Ministerio de Finanzas Públicas"}, uso_autorizado:"Trámites oficiales", vehiculo:{marca:"Toyota", modelo:"Hilux", color:"Azul", anio:2022}, estado:"Activo", iscv:"Al día", multas_transito:"Sin multas", ultima_actualizacion:"2024-02-26T10:30:00" },
-                { id:2, placa:"O-1002BB", tipo_placa:"O", institucion:{nombre:"Ministerio de Salud Pública y Asistencia Social", siglas:"MSPAS", tipo:"Ministerio", dependencia:"Hospital General San Juan de Dios"}, uso_autorizado:"Servicios médicos", vehiculo:{marca:"Toyota", modelo:"Hilux", color:"Blanco", anio:2021}, estado:"Activo", iscv:"Al día", multas_transito:"Sin multas", ultima_actualizacion:"2024-03-01T08:15:00" }
-            ];
-            initApp();
+            console.error('Error al cargar los datos:', error);
+            alert('Error al cargar los datos. Verifique que el archivo vehiculos.json esté en la misma carpeta.');
         }
     }
 
-    // ============================================
+    // ============================================================
     // INICIALIZACIÓN DE LA APLICACIÓN
-    // ============================================
-    function initApp() {
-        populateFilters();
-        updateStats();
-        applyFilters();
+    // ============================================================
+    function initializeApp() {
+        // Mapear vehículos a instituciones
+        vehicleToInstitution = vehicles.map(v => {
+            const instName = getInstitutionForVehicle(v.department);
+            let found = catalogInstituciones.find(i => i.nombre === instName);
+            if (!found) {
+                catalogInstituciones.push({ nombre: instName, siglas: instName.substring(0,4).toUpperCase(), sector: "Otras Dependencias" });
+                found = catalogInstituciones.find(i => i.nombre === instName);
+            }
+            return { ...v, instName: found.nombre, sector: found.sector };
+        });
 
-        $filterPlaca.addEventListener('keyup', (e) => {
-            if (e.key === 'Enter') applyFilters();
+        // Construir datos del catálogo
+        catalogData = buildCatalogData();
+
+        // Inicializar todos los módulos
+        updateSemaphore();
+        renderRepoList();
+        populateCatalogFilters();
+        renderCatalog();
+
+        // Eventos de búsqueda
+        setupSearchEvents();
+        setupVoiceAndCamera();
+        setupMobileMenu();
+
+        // Búsqueda inicial si hay valor
+        const initialPlate = document.getElementById('plateInput').value.trim();
+        if (initialPlate) performSearch(initialPlate);
+    }
+
+    // ============================================================
+    // FUNCIONES DE ASIGNACIÓN DE VEHÍCULOS A INSTITUCIONES
+    // ============================================================
+    function getInstitutionForVehicle(department) {
+        for (let inst of catalogInstituciones) {
+            if (inst.nombre === department) return inst.nombre;
+            if (department.includes(inst.nombre) || inst.nombre.includes(department)) {
+                if (inst.nombre.split(' ').length > 1 && department.split(' ').length > 1) {
+                    const palabrasInst = inst.nombre.split(' ');
+                    const palabrasDept = department.split(' ');
+                    const coincidencias = palabrasInst.filter(p => palabrasDept.includes(p));
+                    if (coincidencias.length >= 2) return inst.nombre;
+                }
+                return inst.nombre;
+            }
+        }
+        return department;
+    }
+
+    // ============================================================
+    // FUNCIONES DE CÁLCULO DE CUMPLIMIENTO
+    // ============================================================
+    function getCompliance(vehicle) {
+        if (vehicle.status === 'Activo' && vehicle.multas === 0 && !vehicle.iscvMoroso) return 'cumple';
+        if (vehicle.status === 'Activo' && (vehicle.multas > 0 || vehicle.iscvMoroso)) return 'parcial';
+        if (vehicle.status === 'Mantenimiento') return 'proceso';
+        if (vehicle.status === 'Inactivo') return 'nocumple';
+        return 'proceso';
+    }
+
+    function getInstitutionCompliance(instName) {
+        const instVehicles = vehicleToInstitution.filter(v => v.instName === instName);
+        const stats = { cumple: 0, parcial: 0, proceso: 0, nocumple: 0, total: instVehicles.length };
+        instVehicles.forEach(v => {
+            const c = getCompliance(v);
+            stats[c] = (stats[c] || 0) + 1;
+        });
+        stats.cumplePct = stats.total > 0 ? Math.round((stats.cumple / stats.total) * 100) : 0;
+        return stats;
+    }
+
+    // ============================================================
+    // FUNCIONES DE BÚSQUEDA POR PLACA
+    // ============================================================
+    function normalizePlate(plate) {
+        return plate.toUpperCase().replace(/\s/g, '').replace(/-/g, '');
+    }
+
+    function findVehicle(plate) {
+        const norm = normalizePlate(plate);
+        return vehicles.find(v => normalizePlate(v.plate) === norm);
+    }
+
+    function renderResult(vehicle) {
+        if (!vehicle) { 
+            document.getElementById('resultCard').classList.remove('visible'); 
+            return; 
+        }
+        const comp = getCompliance(vehicle);
+        const statusMap = {
+            cumple: { class: 'cumple', icon: 'fa-check-circle', label: 'Cumple' },
+            parcial: { class: 'parcial', icon: 'fa-exclamation-triangle', label: 'Parcial' },
+            proceso: { class: 'proceso', icon: 'fa-clock', label: 'En proceso' },
+            nocumple: { class: 'nocumple', icon: 'fa-times-circle', label: 'No cumple' }
+        };
+        const st = statusMap[comp] || statusMap['proceso'];
+
+        document.getElementById('resultPlate').innerHTML = `${vehicle.plate} <small>· Placa oficial</small>`;
+        const statusEl = document.getElementById('resultStatus');
+        statusEl.className = `status-badge ${st.class}`;
+        statusEl.innerHTML = `<i class="fas ${st.icon}"></i> ${st.label}`;
+
+        document.getElementById('resultBody').innerHTML = `
+            <div class="field"><span class="label"><i class="fas fa-university"></i> Institución</span><span class="value">${vehicle.department}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-tag"></i> Tipo de institución</span><span class="value">${vehicle.tipoInst || '—'}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-tasks"></i> Uso autorizado</span><span class="value">${vehicle.authorizedUse}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-car"></i> Marca / Modelo</span><span class="value">${vehicle.brand} ${vehicle.model}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-palette"></i> Color / Año</span><span class="value">${vehicle.color} · ${vehicle.year}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-flag"></i> Tipo de placa</span><span class="value">${vehicle.plateType}</span></div>
+            <div class="field"><span class="label"><i class="fas fa-clock"></i> Última actualización</span><span class="value">${new Date(vehicle.lastUpdate).toLocaleDateString('es-GT', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}</span></div>
+            ${vehicle.inactiveReason ? `<div class="field field-full"><span class="label"><i class="fas fa-info-circle" style="color:var(--danger);"></i> Observaciones</span><span class="value" style="color:var(--danger);">${vehicle.inactiveReason}</span></div>` : ''}
+        `;
+
+        const iscvText = vehicle.iscvMoroso ? 'Moroso' : 'Al día';
+        const iscvClase = vehicle.iscvMoroso ? 'moroso' : 'al-dia';
+        const multasText = vehicle.multas > 0 ? `${vehicle.multas} multa${vehicle.multas > 1 ? 's' : ''}` : 'Sin multas';
+        const multasClase = vehicle.multas > 0 ? '' : 'sin-multas';
+
+        document.getElementById('resultFooter').innerHTML = `
+            <span class="badge-iscv ${iscvClase}"><i class="fas fa-${vehicle.iscvMoroso ? 'exclamation-triangle' : 'check-circle'}"></i> ISCV: ${iscvText}</span>
+            <span class="badge-multas ${multasClase}"><i class="fas fa-${vehicle.multas > 0 ? 'exclamation-circle' : 'check-circle'}"></i> Multas: ${multasText}</span>
+            <span><i class="fas fa-calendar-alt"></i> Actualizado: ${new Date(vehicle.lastUpdate).toLocaleDateString('es-GT')}</span>
+            <span style="font-weight:600; color:var(--cyan);"><i class="fas fa-${st.icon}"></i> Cumplimiento: ${st.label}</span>
+        `;
+
+        document.getElementById('resultCard').classList.add('visible');
+        document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function performSearch(plate) {
+        if (!plate || !plate.trim()) { 
+            document.getElementById('resultCard').classList.remove('visible'); 
+            return; 
+        }
+        const v = findVehicle(plate);
+        if (v) renderResult(v);
+        else {
+            document.getElementById('resultPlate').innerHTML = `${plate.toUpperCase()} <small>· No encontrado</small>`;
+            const statusEl = document.getElementById('resultStatus');
+            statusEl.className = 'status-badge nocumple';
+            statusEl.innerHTML = '<i class="fas fa-question-circle"></i> No registrado';
+            document.getElementById('resultBody').innerHTML = `
+                <div class="field field-full" style="text-align:center;padding:1.5rem 0;">
+                    <i class="fas fa-search" style="font-size:2.5rem;color:var(--text-light);margin-bottom:0.5rem;display:block;"></i>
+                    <p style="color:var(--text-muted);">No se encontró un vehículo con la placa <strong>${plate.toUpperCase()}</strong>.</p>
+                    <p style="color:var(--text-light);font-size:0.85rem;">Verifique el formato o intente con otra placa.</p>
+                </div>
+            `;
+            document.getElementById('resultFooter').innerHTML = '';
+            document.getElementById('resultCard').classList.add('visible');
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    function setupSearchEvents() {
+        document.getElementById('searchBtn').addEventListener('click', () => performSearch(document.getElementById('plateInput').value));
+        document.getElementById('plateInput').addEventListener('keydown', (e) => { 
+            if (e.key === 'Enter') { 
+                e.preventDefault();
+                performSearch(document.getElementById('plateInput').value); 
+            } 
+        });
+        document.getElementById('closeResult').addEventListener('click', () => document.getElementById('resultCard').classList.remove('visible'));
+
+        document.querySelectorAll('.sample-plate').forEach(el => {
+            el.addEventListener('click', () => { 
+                document.getElementById('plateInput').value = el.dataset.plate;
+                performSearch(el.dataset.plate); 
+            });
         });
     }
 
-    // ============================================
-    // FUNCIONES DE ESTADÍSTICAS
-    // ============================================
-    function updateStats() {
+    // ============================================================
+    // VOZ Y CÁMARA
+    // ============================================================
+    function setupVoiceAndCamera() {
+        const voiceBtn = document.getElementById('voiceBtn');
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SR();
+            recognition.lang = 'es-ES';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            voiceBtn.addEventListener('click', () => {
+                if (recognition) {
+                    recognition.start();
+                    voiceBtn.style.color = 'var(--cyan)';
+                    voiceBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i>';
+                    setTimeout(() => { voiceBtn.style.color = '';
+                        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>'; }, 5000);
+                } else { alert('Tu navegador no soporta reconocimiento de voz.'); }
+            });
+            recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript.trim();
+                document.getElementById('plateInput').value = transcript;
+                performSearch(transcript);
+                voiceBtn.style.color = '';
+                voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            };
+            recognition.onerror = () => {
+                voiceBtn.style.color = '';
+                voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                alert('No se pudo reconocer la voz. Intenta de nuevo.');
+            };
+        } else {
+            voiceBtn.addEventListener('click', () => alert('Tu navegador no soporta reconocimiento de voz.'));
+        }
+
+        const cameraBtn = document.getElementById('cameraBtn');
+        const fileInput = document.getElementById('fileInput');
+        cameraBtn.addEventListener('click', () => {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                const video = document.createElement('video');
+                video.style.display = 'none';
+                document.body.appendChild(video);
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                    .then(stream => {
+                        video.srcObject = stream;
+                        video.play();
+                        setTimeout(() => {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = video.videoWidth || 640;
+                            canvas.height = video.videoHeight || 480;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            stream.getTracks().forEach(t => t.stop());
+                            video.remove();
+                            recognizePlate(canvas.toDataURL('image/png'));
+                        }, 500);
+                    })
+                    .catch(() => { alert('No se pudo acceder a la cámara. Sube una imagen.'); fileInput.click(); });
+            } else { fileInput.click(); }
+        });
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => recognizePlate(ev.target.result);
+                reader.readAsDataURL(file);
+            }
+            fileInput.value = '';
+        });
+
+        function recognizePlate(imageDataUrl) {
+            cameraBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i>';
+            cameraBtn.style.color = 'var(--cyan)';
+            Tesseract.recognize(imageDataUrl, 'eng', { logger: () => {} })
+                .then(({ data: { text } }) => {
+                    cameraBtn.innerHTML = '<i class="fas fa-camera"></i>';
+                    cameraBtn.style.color = '';
+                    const lines = text.split('\n');
+                    let plate = '';
+                    for (let line of lines) {
+                        const clean = line.replace(/[^A-Z0-9\-]/g, '').toUpperCase();
+                        const match = clean.match(/[A-Z0-9\-]{6,10}/);
+                        if (match) { plate = match[0]; break; }
+                    }
+                    if (plate) { document.getElementById('plateInput').value = plate;
+                        performSearch(plate); } else { alert('No se pudo reconocer la placa. Intenta con otra foto.'); }
+                })
+                .catch(() => {
+                    cameraBtn.innerHTML = '<i class="fas fa-camera"></i>';
+                    cameraBtn.style.color = '';
+                    alert('Error al procesar la imagen.');
+                });
+        }
+    }
+
+    // ============================================================
+    // SEMÁFORO Y REPOSITORIO POR INSTITUCIÓN
+    // ============================================================
+    function computeComplianceStats() {
+        const stats = { cumple: 0, parcial: 0, proceso: 0, nocumple: 0 };
+        vehicles.forEach(v => {
+            const c = getCompliance(v);
+            stats[c] = (stats[c] || 0) + 1;
+        });
+        return stats;
+    }
+
+    function updateSemaphore() {
+        const stats = computeComplianceStats();
         const total = vehicles.length;
-        const active = vehicles.filter(v => v.estado === 'Activo').length;
-        const maintenance = vehicles.filter(v => v.estado === 'Mantenimiento').length;
-        const inactive = vehicles.filter(v => v.estado === 'Inactivo').length;
-        $statTotal.textContent = total;
-        $statActive.textContent = active;
-        $statMaintenance.textContent = maintenance;
-        $statInactive.textContent = inactive;
+        document.getElementById('kpiCumple').textContent = stats.cumple || 0;
+        document.getElementById('kpiParcial').textContent = stats.parcial || 0;
+        document.getElementById('kpiProceso').textContent = stats.proceso || 0;
+        document.getElementById('kpiNoCumple').textContent = stats.nocumple || 0;
+
+        const pct = total > 0 ? Math.round((stats.cumple / total) * 100) : 0;
+        document.getElementById('globalPct').textContent = pct + '%';
+
+        const bar = document.getElementById('semaphoreBar');
+        bar.innerHTML = `
+            <div class="segment green" style="width:${(stats.cumple/total)*100||0}%;"></div>
+            <div class="segment blue" style="width:${(stats.parcial/total)*100||0}%;"></div>
+            <div class="segment amber" style="width:${(stats.proceso/total)*100||0}%;"></div>
+            <div class="segment red" style="width:${(stats.nocumple/total)*100||0}%;"></div>
+        `;
     }
 
-    // ============================================
-    // POBLAR FILTROS
-    // ============================================
-    function populateFilters() {
-        // Limpiar selects
-        $filterTipoInst.innerHTML = '<option value="">Todos</option>';
-        $filterInstitucion.innerHTML = '<option value="">Todas</option>';
-        $filterSiglas.innerHTML = '<option value="">Todas</option>';
-        $filterTipoPlaca.innerHTML = '<option value="">Todos</option>';
-        $filterEstado.innerHTML = '<option value="">Todos</option>';
+    function renderRepoList(filter = '') {
+        const list = document.getElementById('repoList');
+        const filtered = catalogInstituciones.filter(inst =>
+            inst.nombre.toLowerCase().includes(filter.toLowerCase()) ||
+            (inst.siglas && inst.siglas.toLowerCase().includes(filter.toLowerCase()))
+        );
+        const order = { 'Ministerios': 0, 'Secretarías': 1, 'Otras Dependencias': 2, 'Gobernaciones': 3 };
+        filtered.sort((a, b) => (order[a.sector] || 99) - (order[b.sector] || 99) || a.nombre.localeCompare(b.nombre));
 
-        const tipos = [...new Set(vehicles.map(v => v.institucion.tipo))].sort();
-        tipos.forEach(t => {
-            const opt = document.createElement('option');
-            opt.value = t;
-            opt.textContent = t;
-            $filterTipoInst.appendChild(opt);
+        list.innerHTML = filtered.map(inst => {
+            const stats = getInstitutionCompliance(inst.nombre);
+            const isActive = inst.nombre === (document.getElementById('detailName').textContent || '');
+            return `<div class="repo-item ${isActive ? 'active' : ''}" data-inst="${inst.nombre}" onclick="selectInstitution('${inst.nombre}')">
+                <span class="name">${inst.nombre}</span>
+                <span class="count">${stats.total}</span>
+            </div>`;
+        }).join('');
+        if (filtered.length > 0 && !document.querySelector('.repo-item.active')) {
+            selectInstitution(filtered[0].nombre);
+        }
+    }
+
+    window.selectInstitution = function(instName) {
+        const stats = getInstitutionCompliance(instName);
+        const total = stats.total;
+        const inst = catalogInstituciones.find(i => i.nombre === instName);
+
+        document.getElementById('detailName').textContent = inst ? inst.nombre : instName;
+        document.getElementById('detailPct').innerHTML = `${stats.cumplePct}% <small>cumplimiento</small>`;
+
+        document.getElementById('detailTotal').textContent = total;
+        document.getElementById('detailCumple').textContent = stats.cumple || 0;
+        document.getElementById('detailAlertas').textContent = (stats.parcial || 0) + (stats.nocumple || 0);
+        document.getElementById('detailExcepcional').textContent = stats.proceso || 0;
+
+        const maxVal = total || 1;
+        const pcts = {
+            cumple: (stats.cumple / maxVal) * 100,
+            parcial: (stats.parcial / maxVal) * 100,
+            proceso: (stats.proceso / maxVal) * 100,
+            nocumple: (stats.nocumple / maxVal) * 100
+        };
+        document.getElementById('distroCumple').style.width = pcts.cumple + '%';
+        document.getElementById('distroCumpleVal').textContent = stats.cumple || 0;
+        document.getElementById('distroParcial').style.width = pcts.parcial + '%';
+        document.getElementById('distroParcialVal').textContent = stats.parcial || 0;
+        document.getElementById('distroProceso').style.width = pcts.proceso + '%';
+        document.getElementById('distroProcesoVal').textContent = stats.proceso || 0;
+        document.getElementById('distroNoCumple').style.width = pcts.nocumple + '%';
+        document.getElementById('distroNoCumpleVal').textContent = stats.nocumple || 0;
+
+        document.getElementById('compCumple').style.width = pcts.cumple + '%';
+        document.getElementById('compParcial').style.width = pcts.parcial + '%';
+        document.getElementById('compProceso').style.width = pcts.proceso + '%';
+        document.getElementById('compNoCumple').style.width = pcts.nocumple + '%';
+
+        document.querySelectorAll('.repo-item').forEach(el => el.classList.remove('active'));
+        const activeItem = document.querySelector(`.repo-item[data-inst="${instName}"]`);
+        if (activeItem) activeItem.classList.add('active');
+    };
+
+    // Eventos del repositorio
+    document.getElementById('repoSearch').addEventListener('input', (e) => renderRepoList(e.target.value));
+    document.getElementById('repoSearchBtn').addEventListener('click', () => renderRepoList(document.getElementById('repoSearch').value));
+
+    // ============================================================
+    // CATÁLOGO INSTITUCIONAL
+    // ============================================================
+    function buildCatalogData() {
+        return catalogInstituciones.map(inst => {
+            const stats = getInstitutionCompliance(inst.nombre);
+            return {
+                nombre: inst.nombre,
+                siglas: inst.siglas || '—',
+                sector: inst.sector,
+                total: stats.total,
+                cumple: stats.cumple || 0,
+                parcial: stats.parcial || 0,
+                proceso: stats.proceso || 0,
+                nocumple: stats.nocumple || 0
+            };
+        });
+    }
+
+    function renderCatalog() {
+        const search = document.getElementById('catalogSearch').value.toLowerCase().trim();
+        const sectorFilter = document.getElementById('catalogFilterSector').value;
+
+        let data = catalogData.filter(item => {
+            const matchNombre = item.nombre.toLowerCase().includes(search);
+            const matchSector = sectorFilter === '' || item.sector === sectorFilter;
+            return matchNombre && matchSector;
         });
 
-        const insts = [...new Set(vehicles.map(v => v.institucion.nombre))].sort();
-        insts.forEach(i => {
-            const opt = document.createElement('option');
-            opt.value = i;
-            opt.textContent = i;
-            $filterInstitucion.appendChild(opt);
+        const key = catalogSort.key;
+        const dir = catalogSort.dir === 'asc' ? 1 : -1;
+        data.sort((a, b) => {
+            const va = a[key] || '';
+            const vb = b[key] || '';
+            if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+            return va.toString().localeCompare(vb.toString()) * dir;
         });
 
-        const siglas = [...new Set(vehicles.map(v => v.institucion.siglas))].sort();
-        siglas.forEach(s => {
+        const totalPages = Math.ceil(data.length / catalogPageSize);
+        if (catalogPage > totalPages) catalogPage = Math.max(1, totalPages);
+        const start = (catalogPage - 1) * catalogPageSize;
+        const pageData = data.slice(start, start + catalogPageSize);
+
+        const tbody = document.getElementById('catalogBody');
+        if (pageData.length === 0) {
+            tbody.innerHTML =
+                `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">No se encontraron instituciones.</td></tr>`;
+        } else {
+            tbody.innerHTML = pageData.map(item => `
+                <tr>
+                    <td><strong>${item.nombre}</strong></td>
+                    <td>${item.siglas}</td>
+                    <td>${item.sector}</td>
+                    <td style="text-align:center;font-weight:700;">${item.total}</td>
+                    <td style="text-align:center;color:var(--green);font-weight:600;">${item.cumple}</td>
+                    <td style="text-align:center;color:var(--blue-bright);">${item.parcial}</td>
+                    <td style="text-align:center;color:var(--amber);">${item.proceso}</td>
+                    <td style="text-align:center;color:var(--danger);">${item.nocumple}</td>
+                </tr>
+            `).join('');
+        }
+
+        const pag = document.getElementById('catalogPagination');
+        pag.innerHTML = '';
+        if (totalPages > 1) {
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                if (i === catalogPage) btn.classList.add('active');
+                btn.addEventListener('click', () => { catalogPage = i;
+                    renderCatalog(); });
+                pag.appendChild(btn);
+            }
+        }
+    }
+
+    function populateCatalogFilters() {
+        const sel = document.getElementById('catalogFilterSector');
+        const sectores = [...new Set(catalogInstituciones.map(i => i.sector))].sort();
+        sel.innerHTML = '<option value="">Todos los tipos</option>';
+        sectores.forEach(s => {
             const opt = document.createElement('option');
             opt.value = s;
             opt.textContent = s;
-            $filterSiglas.appendChild(opt);
+            sel.appendChild(opt);
         });
-
-        const tiposPlaca = [...new Set(vehicles.map(v => v.tipo_placa))].sort();
-        tiposPlaca.forEach(t => {
-            const opt = document.createElement('option');
-            opt.value = t;
-            opt.textContent = t;
-            $filterTipoPlaca.appendChild(opt);
-        });
-
-        const estados = [...new Set(vehicles.map(v => v.estado))].sort();
-        estados.forEach(e => {
-            const opt = document.createElement('option');
-            opt.value = e;
-            opt.textContent = e;
-            $filterEstado.appendChild(opt);
-        });
+        sel.addEventListener('change', () => { catalogPage = 1;
+            renderCatalog(); });
+        document.getElementById('catalogSearch').addEventListener('input', () => { catalogPage = 1;
+            renderCatalog(); });
     }
 
-    // ============================================
-    // FILTRADO Y RENDER CON PAGINACIÓN
-    // ============================================
-    function getFiltered() {
-        const tipoInst = $filterTipoInst.value;
-        const inst = $filterInstitucion.value;
-        const siglas = $filterSiglas.value;
-        const tipoPlaca = $filterTipoPlaca.value;
-        const placa = $filterPlaca.value.trim().toUpperCase().replace('-', '');
-        const estado = $filterEstado.value;
-        const iscv = $filterIscv.value;
-
-        return vehicles.filter(v => {
-            if (tipoInst && v.institucion.tipo !== tipoInst) return false;
-            if (inst && v.institucion.nombre !== inst) return false;
-            if (siglas && v.institucion.siglas !== siglas) return false;
-            if (tipoPlaca && v.tipo_placa !== tipoPlaca) return false;
-            if (placa && !v.placa.includes(placa)) return false;
-            if (estado && v.estado !== estado) return false;
-            if (iscv && v.iscv !== iscv) return false;
-            return true;
-        });
-    }
-
-    function renderPagination(totalPages) {
-        $paginationContainer.innerHTML = '';
-        if (totalPages <= 1) return;
-
-        for (let i = 1; i <= totalPages; i++) {
-            const btn = document.createElement('button');
-            btn.textContent = i;
-            if (i === currentPage) btn.classList.add('active');
-            btn.addEventListener('click', () => {
-                currentPage = i;
-                renderCards(getFiltered());
-            });
-            $paginationContainer.appendChild(btn);
-        }
-    }
-
-    function renderCards(list) {
-        $cardsContainer.innerHTML = '';
-        if (!list.length) {
-            $cardsContainer.innerHTML = `<div class="no-results"><i class="fas fa-search"></i><p>No se encontraron vehículos con los filtros aplicados.</p></div>`;
-            $resultCount.textContent = '0';
-            $paginationContainer.innerHTML = '';
-            return;
-        }
-
-        const totalPages = Math.ceil(list.length / itemsPerPage);
-        if (currentPage > totalPages) currentPage = totalPages;
-        const start = (currentPage - 1) * itemsPerPage;
-        const end = Math.min(start + itemsPerPage, list.length);
-        const pageItems = list.slice(start, end);
-
-        $resultCount.textContent = list.length;
-        $cardsContainer.className = 'dir-grid' + (currentView === 'list' ? ' list-view' : '');
-
-        pageItems.forEach(v => {
-            const card = document.createElement('div');
-            card.className = 'dir-card';
-
-            const estadoClase = v.estado === 'Activo' ? 'activo' : v.estado === 'Mantenimiento' ? 'mantenimiento' : 'inactivo';
-            const iscvClase = v.iscv === 'Al día' ? 'al-dia' : 'moroso';
-            const multasClase = v.multas_transito === 'Sin multas' ? 'sin-multas' : '';
-
-            card.innerHTML = `
-                <div class="card-strip">
-                    <div class="card-siglas">${v.institucion.siglas || v.tipo_placa}</div>
-                    <div class="card-name">
-                        ${v.placa}
-                        <span class="institucion">${v.institucion.nombre}</span>
-                    </div>
-                    <div class="card-meta">
-                        <span class="card-tipo">${v.institucion.tipo}</span>
-                        <span class="card-estado ${estadoClase}">${v.estado}</span>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="info-row"><span class="label">Dependencia</span><span class="value">${v.institucion.dependencia}</span></div>
-                    <div class="info-row"><span class="label">Uso autorizado</span><span class="value">${v.uso_autorizado}</span></div>
-                    <div class="info-row"><span class="label">Vehículo</span><span class="value">${v.vehiculo.marca} ${v.vehiculo.modelo}</span></div>
-                    <div class="info-row"><span class="label">Color / Año</span><span class="value">${v.vehiculo.color} · ${v.vehiculo.anio}</span></div>
-                    <div class="fecha"><i class="far fa-clock"></i> ${new Date(v.ultima_actualizacion).toLocaleDateString('es-GT')}</div>
-                    <div class="card-actions">
-                        <button class="btn-card btn-card-primary" onclick="openDetail(${v.id})"><i class="fas fa-expand"></i> Ver más</button>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <span class="badge-iscv ${iscvClase}"><i class="fas fa-${v.iscv === 'Al día' ? 'check-circle' : 'exclamation-triangle'}"></i> ISCV: ${v.iscv}</span>
-                    <span class="badge-multas ${multasClase}"><i class="fas fa-${v.multas_transito === 'Sin multas' ? 'check-circle' : 'exclamation-circle'}"></i> ${v.multas_transito}</span>
-                </div>
-            `;
-            $cardsContainer.appendChild(card);
-        });
-
-        renderPagination(totalPages);
-    }
-
-    function applyFilters() {
-        currentPage = 1;
-        const filtered = getFiltered();
-        renderCards(filtered);
-    }
-
-    function resetFilters() {
-        $filterTipoInst.value = '';
-        $filterInstitucion.value = '';
-        $filterSiglas.value = '';
-        $filterTipoPlaca.value = '';
-        $filterPlaca.value = '';
-        $filterEstado.value = '';
-        $filterIscv.value = '';
-        applyFilters();
-    }
-
-    // ============================================
-    // DETALLES EN MODAL
-    // ============================================
-    function openDetail(id) {
-        const v = vehicles.find(item => item.id === id);
-        if (!v) return;
-        $modalTitle.textContent = `Detalles - ${v.placa}`;
-        $modalBody.innerHTML = `
-            <div class="modal-detail-grid">
-                <div class="modal-detail-item"><div class="lbl">Placa</div><div class="val">${v.placa}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Tipo de Placa</div><div class="val">${v.tipo_placa}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Institución</div><div class="val">${v.institucion.nombre} (${v.institucion.siglas})</div></div>
-                <div class="modal-detail-item"><div class="lbl">Tipo Institución</div><div class="val">${v.institucion.tipo}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Dependencia</div><div class="val">${v.institucion.dependencia}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Uso Autorizado</div><div class="val">${v.uso_autorizado}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Marca / Modelo</div><div class="val">${v.vehiculo.marca} ${v.vehiculo.modelo}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Color</div><div class="val">${v.vehiculo.color}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Año</div><div class="val">${v.vehiculo.anio}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Estado</div><div class="val">${v.estado}</div></div>
-                <div class="modal-detail-item"><div class="lbl">ISCV</div><div class="val" style="color:${v.iscv === 'Al día' ? '#22c55e' : '#ef4444'}"><i class="fas fa-${v.iscv === 'Al día' ? 'check-circle' : 'exclamation-triangle'}"></i> ${v.iscv}</div></div>
-                <div class="modal-detail-item"><div class="lbl">Multas de tránsito</div><div class="val">${v.multas_transito}</div></div>
-                <div class="modal-detail-item full"><div class="lbl">Última actualización</div><div class="val">${new Date(v.ultima_actualizacion).toLocaleString('es-GT')}</div></div>
-            </div>
-        `;
-        $modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeModal() {
-        $modal.classList.remove('active');
-        document.body.style.overflow = '';
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && $modal.classList.contains('active')) closeModal();
+    document.getElementById('catalogThead').addEventListener('click', (e) => {
+        const th = e.target.closest('th');
+        if (!th || !th.dataset.sort) return;
+        const key = th.dataset.sort;
+        if (catalogSort.key === key) catalogSort.dir = catalogSort.dir === 'asc' ? 'desc' : 'asc';
+        else { catalogSort.key = key;
+            catalogSort.dir = 'asc'; }
+        catalogPage = 1;
+        renderCatalog();
     });
 
-    $modal.addEventListener('click', (e) => {
-        if (e.target === $modal) closeModal();
-    });
-
-    // ============================================
-    // FUNCIONES PARA AMPLIACIÓN DE IMAGEN
-    // ============================================
-    function openImageModal(container) {
-        const img = container.querySelector('img');
-        const modal = document.getElementById('imageModal');
-        const modalImg = document.getElementById('modalImage');
-        modalImg.src = img.src;
-        modalImg.alt = img.alt || 'Imagen ampliada';
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeImageModal() {
-        const modal = document.getElementById('imageModal');
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-    }
-
-    document.getElementById('imageModal').addEventListener('click', function(e) {
-        if (e.target === this) closeImageModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && document.getElementById('imageModal').classList.contains('active')) {
-            closeImageModal();
-        }
-    });
-
-    document.querySelectorAll('.image-zoom-container').forEach(container => {
-        container.addEventListener('touchstart', function(e) {
-            if (this.classList.contains('touched')) return;
-            this.classList.add('touched');
-            setTimeout(() => this.classList.remove('touched'), 3000);
-        }, { passive: true });
-    });
-
-    // ============================================
-    // TOGGLE DE VISTA
-    // ============================================
-    $viewToggle.addEventListener('click', (e) => {
-        const btn = e.target.closest('button');
-        if (!btn) return;
-        const view = btn.dataset.view;
-        if (view === currentView) return;
-        currentView = view;
-        document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        applyFilters();
-    });
-
-    // ============================================
+    // ============================================================
     // EXPORTACIONES
-    // ============================================
-    function getExportData() {
-        return getFiltered().map(v => ({
-            Placa: v.placa,
-            'Tipo Placa': v.tipo_placa,
-            Institución: v.institucion.nombre,
-            Siglas: v.institucion.siglas,
-            'Tipo Institución': v.institucion.tipo,
-            Dependencia: v.institucion.dependencia,
-            'Uso Autorizado': v.uso_autorizado,
-            'Marca/Modelo': `${v.vehiculo.marca} ${v.vehiculo.modelo}`,
-            Color: v.vehiculo.color,
-            Año: v.vehiculo.anio,
-            Estado: v.estado,
-            ISCV: v.iscv,
-            Multas: v.multas_transito,
-            'Última Actualización': new Date(v.ultima_actualizacion).toLocaleDateString('es-GT')
+    // ============================================================
+    function getCatalogExportData() {
+        const search = document.getElementById('catalogSearch').value.toLowerCase().trim();
+        const sectorFilter = document.getElementById('catalogFilterSector').value;
+        let data = catalogData.filter(item => {
+            const matchNombre = item.nombre.toLowerCase().includes(search);
+            const matchSector = sectorFilter === '' || item.sector === sectorFilter;
+            return matchNombre && matchSector;
+        });
+        data.sort((a, b) => b.total - a.total);
+        return data.map(item => ({
+            'Institución': item.nombre,
+            'Siglas': item.siglas,
+            'Tipo': item.sector,
+            'Total': item.total,
+            'Cumple': item.cumple,
+            'Parcial': item.parcial,
+            'En proceso': item.proceso,
+            'No cumple': item.nocumple
         }));
     }
 
-    function exportToPDF() {
-        const data = getExportData();
+    window.exportCatalogPDF = function() {
+        const data = getCatalogExportData();
         if (!data.length) { alert('No hay datos para exportar.'); return; }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
@@ -2115,23 +2704,23 @@
             head: [headers],
             body: rows,
             theme: 'striped',
-            headStyles: { fillColor: [5,17,31], textColor: 255 },
+            headStyles: { fillColor: [5, 17, 31], textColor: 255 },
             margin: { top: 10 }
         });
-        doc.save(`vehiculos_filtrados_${new Date().toISOString().slice(0,10)}.pdf`);
-    }
+        doc.save(`catalogo_instituciones_${new Date().toISOString().slice(0,10)}.pdf`);
+    };
 
-    function exportToExcel() {
-        const data = getExportData();
+    window.exportCatalogExcel = function() {
+        const data = getCatalogExportData();
         if (!data.length) { alert('No hay datos para exportar.'); return; }
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.json_to_sheet(data);
-        XLSX.utils.book_append_sheet(wb, ws, 'Vehículos');
-        XLSX.writeFile(wb, `vehiculos_filtrados_${new Date().toISOString().slice(0,10)}.xlsx`);
-    }
+        XLSX.utils.book_append_sheet(wb, ws, 'Instituciones');
+        XLSX.writeFile(wb, `catalogo_instituciones_${new Date().toISOString().slice(0,10)}.xlsx`);
+    };
 
-    function exportToCSV() {
-        const data = getExportData();
+    window.exportCatalogCSV = function() {
+        const data = getCatalogExportData();
         if (!data.length) { alert('No hay datos para exportar.'); return; }
         const headers = Object.keys(data[0]);
         const csvRows = [headers.join(',')];
@@ -2143,18 +2732,13 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `vehiculos_filtrados_${new Date().toISOString().slice(0,10)}.csv`;
+        link.download = `catalogo_instituciones_${new Date().toISOString().slice(0,10)}.csv`;
         link.click();
-    }
+    };
 
-    // Exponer funciones globales
-    window.applyFilters = applyFilters;
-    window.resetFilters = resetFilters;
-    window.exportToPDF = exportToPDF;
-    window.exportToExcel = exportToExcel;
-    window.exportToCSV = exportToCSV;
-    window.openDetail = openDetail;
-    window.closeModal = closeModal;
+    // ============================================================
+    // FAQ TOGGLE
+    // ============================================================
     window.toggleFaq = function(btn) {
         const item = btn.closest('.faq-item');
         const content = item.querySelector('.faq-a');
@@ -2171,31 +2755,35 @@
         }
     };
 
-    // ============================================
+    // ============================================================
     // MENÚ MÓVIL
-    // ============================================
-    document.getElementById('mobileMenu').addEventListener('click', () => {
-        document.getElementById('navMenu').classList.toggle('open');
-    });
-    document.querySelectorAll('.submenu a').forEach(link => {
-        link.addEventListener('click', () => {
-            if (window.innerWidth <= 680) document.getElementById('navMenu').classList.remove('open');
+    // ============================================================
+    function setupMobileMenu() {
+        document.getElementById('mobileMenu').addEventListener('click', () => {
+            document.getElementById('navMenu').classList.toggle('open');
         });
-    });
-    document.querySelectorAll('.menu-group > a').forEach(groupLink => {
-        groupLink.addEventListener('click', (e) => {
-            if (window.innerWidth <= 680) {
-                e.preventDefault();
-                const parentLi = groupLink.closest('.menu-group');
-                parentLi.classList.toggle('open');
-            }
+        document.querySelectorAll('.submenu a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 680) document.getElementById('navMenu').classList.remove('open');
+            });
         });
-    });
+        document.querySelectorAll('.menu-group > a').forEach(groupLink => {
+            groupLink.addEventListener('click', (e) => {
+                if (window.innerWidth <= 680) {
+                    e.preventDefault();
+                    const parentLi = groupLink.closest('.menu-group');
+                    parentLi.classList.toggle('open');
+                }
+            });
+        });
+    }
 
-    // ============================================
-    // INICIALIZACIÓN (carga de datos)
-    // ============================================
-    loadData();
+    // ============================================================
+    // INICIALIZACIÓN - Carga de datos
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+    });
 </script>
 </body>
 </html>
